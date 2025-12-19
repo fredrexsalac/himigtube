@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>HimigTube - YouTube to MP3 (Christmas Edition)</title>
+
+  <link rel="apple-touch-icon" href="{% static 'converter/logo/logo.png' %}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'converter/logo/logo.png' %}">
+
+  <meta name="theme-color" content="#ff6b9d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HimigTube Christmas Edition">
+
+  <!-- 🎨 Main Stylesheet -->
+  <link rel="stylesheet" href="{% static 'converter/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'converter/css/process.css' %}">
+
+  <!-- 📜 Deferred JavaScript -->
+  <script src="{% static 'converter/js/script.js' %}" defer></script>
+  <script src="{% static 'converter/js/pwa.js' %}" defer></script>
+
+  <!-- ✅ SEO Meta Tags (Non-Critical) -->
+  <meta name="google-site-verification" content="KR8YruEgVC8J0KU_BLY24s2wHlIWI8pKFwEqP9-TxAg" />
+  <meta property="og:title" content="HimigTube – Pinoy YouTube to MP3 Downloader" />
+  <meta property="og:description"
+    content="Easily search, convert, and download your favorite YouTube songs into MP3 — Pinoy style! Fast, free, and hassle-free music for Filipino music lovers." />
+  <meta property="og:image" content="https://himigtube.onrender.com/static/converter/logo/logo.png" />
+  <meta property="og:url" content="https://himigtube.onrender.com" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HimigTube – Pinoy YouTube to MP3 Downloader" />
+  <meta name="twitter:description"
+    content="Easily search, convert, and download your favorite YouTube songs into MP3 — Pinoy style! Fast, free, and hassle-free music for Filipino music lovers." />
+  <meta name="twitter:image" content="https://himigtube.onrender.com/static/converter/logo/logo.png" />
+</head>
+
+<body>
+  <!--🔄 Loading Spinner (hidden by default) -->
+  <div id="loading" class="loading hidden">
+    <div class="spinner"></div>
+    <p class="loading-comment">💬 Hang tight, your MP3 is almost ready…</p>
+  </div>
+
+  <!-- 🌅 Header -->
+  <header class="header">
+    <div class="header-top">
+      <div class="info-button-row">
+        <button class="info-pill" type="button" data-modal-target="infoModal">ℹ️ About / Info / Author</button>
+      </div>
+    </div>
+    <div class="hero-core">
+      <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="logo" fetchpriority="high" />
+      <div class="brand-text">
+        <h1 class="title animate-fade">HimigTube - Christmas Edition</h1>
+        <p class="subtitle">Pinoy YouTube to MP3 Downloader 🇵🇭</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 🎛️ Navigation Menu -->
+  <nav class="nav-menu animate-slide">
+    <div class="nav-container">
+      <button id="youtubeTab" class="nav-tab active" onclick="switchTab('youtube')">
+        🎵 YouTube to MP3
+      </button>
+      <button id="videoTab" class="nav-tab" onclick="switchTab('video')">
+        📹 Video to MP3
+      </button>
+      <button id="musicvideoTab" class="nav-tab" onclick="switchTab('musicvideo')">
+        🎬 Music to Video
+      </button>
+      <button id="bitrateTab" class="nav-tab" onclick="switchTab('bitrate')">
+        🎚️ Bitrate Changer
+      </button>
+    </div>
+  </nav>
+
+  <!-- 🔍 Main Content Area -->
+  <main class="main-content animate-slide">
+
+    <!-- FEATURE #1: YouTube to MP3 Section -->
+    <div id="youtubeSection" class="conversion-section active">
+      <form method="GET" action="" class="search-form" id="searchForm">
+        <div class="search-container">
+          <input type="text" name="query" id="searchInput" placeholder="Maghanap ng kanta..." required
+            class="search-input" autocomplete="off" />
+          <button type="submit" class="search-btn">🎵 Search</button>
+
+          <!-- 📋 Search Suggestions Dropdown -->
+          <div id="searchSuggestions" class="search-suggestions hidden">
+            <div class="suggestions-list" id="suggestionsList">
+              <!-- Suggestions will be populated here -->
+            </div>
+          </div>
+        </div>
+      </form>
+
+      {% if results %}
+      <div class="results">
+        {% for result in results %}
+        <div class="result-item animate-pop">
+          <div class="result-text">
+            <h3 class="song-title">{{ result.title }}</h3>
+            <p class="song-duration">⏱️ {{ result.duration }}</p>
+            <form method="POST" action="{% url 'converter:process' %}">
+              {% csrf_token %}
+              <input type="hidden" name="video_id" value="{{ result.video_id }}">
+              <button type="submit" class="convert-btn" onclick="showLoading('Preparing your MP3…')">🎵 Convert to
+                MP3</button>
+            </form>
+          </div>
+          <div class="thumbnail previewable"
+            data-preview-url="https://i.ytimg.com/an_webp/{{ result.video_id }}/mqdefault_6s.webp">
+            <img src="{{ result.thumbnail }}" alt="Thumbnail" class="result-thumb" loading="lazy"
+              data-static-src="{{ result.thumbnail }}" />
+            <span class="preview-hint">▶️ 3s peek</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% elif recommended_songs %}
+      <div class="recommended-section">
+        <h2 class="recommended-title">🇵🇭 Suggested for you!</h2>
+        <p class="recommended-subtitle">Mga sikat na kanta ngayon! Click mo lang yung gusto mo i-convert 😊</p>
+        <div class="recommended-grid">
+          {% for song in recommended_songs %}
+          <div class="recommended-item animate-pop">
+            <div class="recommended-thumbnail">
+              <img src="{{ song.thumbnail }}" alt="Thumbnail" class="recommended-thumb" loading="lazy" />
+              <div class="play-overlay">▶️</div>
+            </div>
+            <div class="recommended-info">
+              <h4 class="recommended-song-title">{{ song.title }}</h4>
+              <p class="recommended-duration">⏱️ {{ song.duration }}</p>
+              <form method="POST" action="{% url 'converter:process' %}">
+                {% csrf_token %}
+                <input type="hidden" name="video_id" value="{{ song.video_id }}">
+                <button type="submit" class="recommended-convert-btn"
+                  onclick="showLoading('Converting {{ song.title|truncatechars:20 }}…')">🎵 Convert</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if filipino_discovery %}
+      <div class="recommended-section">
+        <h2 class="recommended-title">🇵🇭 Pinoy Christmas Picks</h2>
+        <p class="recommended-subtitle">OPM staples straight from Jose Mari Chan hanggang BINI — pili ka na!</p>
+        <div class="recommended-grid">
+          {% for song in filipino_discovery %}
+          <div class="recommended-item animate-pop">
+            <div class="recommended-thumbnail">
+              <img src="{{ song.thumbnail }}" alt="Thumbnail" class="recommended-thumb" loading="lazy" />
+              <div class="play-overlay">▶️</div>
+            </div>
+            <div class="recommended-info">
+              <h4 class="recommended-song-title">{{ song.title }}</h4>
+              <p class="recommended-duration">{{ song.artist }}</p>
+              <form method="POST" action="{% url 'converter:process' %}">
+                {% csrf_token %}
+                <input type="hidden" name="video_id" value="{{ song.video_id }}">
+                <button type="submit" class="recommended-convert-btn"
+                  onclick="showLoading('Converting {{ song.title|truncatechars:20 }}…')">🎄 Convert Pinoy Track</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if global_discovery %}
+      <div class="recommended-section">
+        <h2 class="recommended-title">🌍 Global Holiday Hits</h2>
+        <p class="recommended-subtitle">From Mariah to Wham! — mabilisang access sa pinaka-streamed jingles.</p>
+        <div class="recommended-grid">
+          {% for song in global_discovery %}
+          <div class="recommended-item animate-pop">
+            <div class="recommended-thumbnail">
+              <img src="{{ song.thumbnail }}" alt="Thumbnail" class="recommended-thumb" loading="lazy" />
+              <div class="play-overlay">▶️</div>
+            </div>
+            <div class="recommended-info">
+              <h4 class="recommended-song-title">{{ song.title }}</h4>
+              <p class="recommended-duration">{{ song.artist }}</p>
+              <form method="POST" action="{% url 'converter:process' %}">
+                {% csrf_token %}
+                <input type="hidden" name="video_id" value="{{ song.video_id }}">
+                <button type="submit" class="recommended-convert-btn"
+                  onclick="showLoading('Converting {{ song.title|truncatechars:20 }}…')">🎁 Convert Global Track</button>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- FEATURE #2: Video to MP3 Section -->
+    <div id="videoSection" class="conversion-section">
+      <div class="upload-container">
+        <h2 class="upload-title">📹 Upload Your Video</h2>
+        <p class="upload-subtitle">I-upload mo yung video file mo at gagawin namin siyang MP3! 🎵</p>
+
+        <form method="POST" action="{% url 'converter:video_upload' %}" enctype="multipart/form-data"
+          class="upload-form">
+          {% csrf_token %}
+          <div class="file-drop-area" id="fileDropArea">
+            <div class="file-drop-content">
+              <div class="file-drop-icon">📁</div>
+              <p class="file-drop-text">Drag & drop your video here</p>
+              <p class="file-drop-or">or</p>
+              <button type="button" class="file-select-btn"
+                onclick="document.getElementById('videoFile').click()">Choose Video File</button>
+              <input type="file" id="videoFile" name="video_file" accept="video/*" style="display: none;" required>
+            </div>
+          </div>
+
+          <div class="file-info" id="fileInfo" style="display: none;">
+            <p class="selected-file">Selected: <span id="fileName"></span></p>
+            <p class="file-size">Size: <span id="fileSize"></span></p>
+          </div>
+
+          <button type="submit" class="upload-convert-btn" onclick="showLoading('Converting your video to MP3…')">🎵
+            Convert to MP3</button>
+        </form>
+
+        <div class="upload-info">
+          <h3>📋 Supported Formats:</h3>
+          <p>MP4, AVI, MOV, MKV, WMV, FLV, 3GP, WEBM</p>
+          <p><strong>Max file size:</strong> 100MB</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURE #3: Music to Video Section (NEW!) -->
+    <div id="musicvideoSection" class="conversion-section">
+      <div class="upload-container">
+        <h2 class="upload-title">🎬 Find Official Music Video</h2>
+        <p class="upload-subtitle">I-upload mo yung audio file at hahanapin namin yung official music video! 🎥</p>
+
+        <form method="POST" action="{% url 'converter:music_to_video' %}" enctype="multipart/form-data" class="upload-form">
+          {% csrf_token %}
+          <div class="file-drop-area">
+            <div class="file-drop-content">
+              <div class="file-drop-icon">🎵</div>
+              <p class="file-drop-text">Drag & drop your audio file here</p>
+              <p class="file-drop-or">or</p>
+              <button type="button" class="file-select-btn"
+                onclick="document.getElementById('audioFile').click()">Choose Audio File</button>
+              <input type="file" id="audioFile" name="audio_file" accept="audio/*" style="display: none;" required>
+            </div>
+          </div>
+
+          <div class="file-info" style="display: none;" id="audioFileInfo">
+            <p class="selected-file">Selected: <span id="audioFileName"></span></p>
+            <p class="file-size">Size: <span id="audioFileSize"></span></p>
+          </div>
+
+          <button type="submit" class="upload-convert-btn">🔍 Find Video</button>
+
+          <div class="feature-feedback">
+            <p class="feature-status">Ready to analyze your audio 🎧</p>
+            <div class="feature-progress hidden">
+              <div class="feature-progress-bar">
+                <div class="feature-progress-fill"></div>
+              </div>
+              <span class="feature-progress-percent">0%</span>
+            </div>
+          </div>
+        </form>
+
+        <div class="upload-info">
+          <h3>📋 How it works:</h3>
+          <p>1. Upload your audio/music file (MP3, WAV, M4A, etc.)</p>
+          <p>2. We analyze the metadata and search for the official video</p>
+          <p>3. Download the official music video directly!</p>
+          <p><strong>Supported formats:</strong> MP3, WAV, M4A, FLAC, OGG</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURE #4: Bitrate Changer Section (NEW!) -->
+    <div id="bitrateSection" class="conversion-section">
+      <div class="upload-container">
+        <h2 class="upload-title">🎚️ Change Audio Bitrate</h2>
+        <p class="upload-subtitle">I-upload mo yung audio at piliin ang quality na gusto mo! ✨</p>
+
+        <form method="POST" action="{% url 'converter:bitrate_changer' %}" enctype="multipart/form-data" class="upload-form">
+          {% csrf_token %}
+          <div class="file-drop-area">
+            <div class="file-drop-content">
+              <div class="file-drop-icon">🎧</div>
+              <p class="file-drop-text">Drag & drop your audio file here</p>
+              <p class="file-drop-or">or</p>
+              <button type="button" class="file-select-btn"
+                onclick="document.getElementById('bitrateAudioFile').click()">Choose Audio File</button>
+              <input type="file" id="bitrateAudioFile" name="bitrate_audio_file" accept="audio/*" style="display: none;"
+                required>
+            </div>
+          </div>
+
+          <div class="file-info" style="display: none;" id="bitrateFileInfo">
+            <p class="selected-file">Selected: <span id="bitrateFileName"></span></p>
+            <p class="file-size">Size: <span id="bitrateFileSize"></span></p>
+            <p class="current-quality">Current Bitrate: <span id="currentBit rate"></span></p>
+          </div>
+
+          <!-- Bitrate Selection -->
+          <div class="bitrate-selector">
+            <label for="bitrateSelect">Select Quality:</label>
+            <select id="bitrateSelect" name="target_bitrate" class="bitrate-dropdown" required>
+              <option value="">-- Choose Quality --</option>
+              <option value="128">🔉 Low Quality (128 kbps) - Smaller file</option>
+              <option value="192">🔊 Medium Quality (192 kbps) - Balanced</option>
+              <option value="256">🔊 High Quality (256 kbps) - Great sound</option>
+              <option value="320">🔊 Premium Quality (320 kbps) - Best MP3</option>
+              <option value="flac">💎 Lossless (FLAC) - Studio quality</option>
+            </select>
+          </div>
+
+          <button type="submit" class="upload-convert-btn">🎚️ Convert Quality</button>
+
+          <div class="feature-feedback">
+            <p class="feature-status">Waiting for your audio file 🎧</p>
+            <div class="feature-progress hidden">
+              <div class="feature-progress-bar">
+                <div class="feature-progress-fill"></div>
+              </div>
+              <span class="feature-progress-percent">0%</span>
+            </div>
+          </div>
+        </form>
+
+        <div class="upload-info">
+          <h3>📋 Quality Guide:</h3>
+          <p><strong>128 kbps:</strong> Good for casual listening, smaller files</p>
+          <p><strong>192 kbps:</strong> Balanced quality and file size</p>
+          <p><strong>256-320 kbps:</strong> High quality for music lovers</p>
+          <p><strong>FLAC:</strong> Lossless quality, larger files but perfect sound</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 🌐 Footer -->
+  <footer class="footer animate-fade">
+    <p>Inspired by <a href="https://ytmp3.as" target="_blank">YTMP3.as</a> and made for Filipino music lovers. ❤️</p>
+    <p>&copy; August 13, 2025 (HimigTube). All rights reserved. This Website is Originally Made By a Computer Science
+      Student</p>
+    <span class="version-text">Version 1.53 - Christmas Edition</span>
+  </footer>
+
+  <!-- 🪟 Info Modal -->
+  <div id="infoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-content animate-fade">
+      <button class="close-btn" data-close-modal>&times;</button>
+      <div class="modal-hero">
+        <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" loading="lazy" />
+        <div>
+          <p class="modal-badge">Christmas Edition v1.53 · Released Dec 20, 2025</p>
+          <h2 id="infoModalTitle">About HimigTube</h2>
+        </div>
+      </div>
+      <p class="modal-lede"><strong>HimigTube</strong> is a Filipino-themed YouTube to MP3 toolkit crafted for the Christmas
+        Edition experience—imagine a cozy parol-lit studio where searches glow, downloads sparkle, and every click drops
+        a fresh hugot line.</p>
+
+      <section class="modal-section">
+        <h3>1️⃣ Ano ang HimigTube? (Christmas Story)</h3>
+        <p>Isang all-in-one “search → convert → download” journey na may Paskong ambience: glowing Smart Search, hugot
+          loading screens, animated progress snow, at installable mobile mode para dala mo kahit saan. Sa v1.53, dalawang
+          bagong bida ang nag-level up sa kwento:</p>
+        <ul>
+          <li>� <strong>Audio-to-Video Journey</strong> – Drop an audio file and HimigTube hunts down the official music
+            video, shows thumbnails + metadata, at nagbibigay ng shortcut buttons para madali mong ma-review ang clip bago
+            i-share.</li>
+          <li>🎚️ <strong>Bitrate Changer Lab</strong> – Upload any track, piliin ang preset mula 128 kbps hanggang FLAC,
+            at makikita mo ang live estimates ng file size, current bitrate, at suggested use-cases (casual listening,
+            premium, or archival).</li>
+        </ul>
+        <p>Siyempre, nariyan pa rin ang OG features tulad ng Smart Search playlists, Video-to-MP3 uploads, at PWA install
+          prompts na kumikislap parang capiz lights.</p>
+      </section>
+
+      <section class="modal-section">
+        <h3>2️⃣ Deep Dive sa Bagong Features</h3>
+        <ul>
+          <li>🎬 <strong>Audio-to-Video (Music to Video)</strong>
+            <ul>
+              <li>🔍 <em>Context Preview:</em> Pagkatapos mong mag-upload, may card na nagpapakita ng suggested MV title,
+                channel, duration, at release highlights.</li>
+              <li>� <em>Switchable Suggestions:</em> Swipe/scroll through recommended videos para pumili ng pinaka-swak
+                sa iyong audio reference.</li>
+              <li>🔗 <em>Instant Actions:</em> Buttons for “Watch Official MV” o “Share Link” para mabilis mong maipadala
+                sa tropa.</li>
+            </ul>
+          </li>
+          <li>🎚️ <strong>Bitrate Changer (Audio Refinery)</strong>
+            <ul>
+              <li>🧪 <em>Preset Guide:</em> Cards explain kung aling preset ang bagay sa low data, balanced quality, o
+                premium headphones.</li>
+              <li>� <em>Live Metrics:</em> Real-time display ng current bitrate, estimated output size, at progress indicator
+                habang nagre-render.</li>
+              <li>🎁 <em>Post-Process Tips:</em> Pagkatapos mag-download, may suggestions kung saan bagay gamitin ang bagong
+                MP3—pang-roadtrip playlist, pang-caroling, o pang-edit ng vlog.</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <section class="modal-section">
+        <h3>3️⃣ Detailed Update Notes — v1.53</h3>
+        <p>Buong breakdown kung ano ang nadagdag sa system (ayon din sa README narratives):</p>
+        <ul class="changelog">
+          <li>❄️ <strong>Holiday Experience Stack</strong> – Aurora gradients, layered snowfall canvases, glow shadows,
+            at hugot copy injected sa header + loading screen, para parang nasa parol-lit studio ka kahit mobile.</li>
+          <li>📱 <strong>PWA Boost</strong> – “Install App” CTA sa hero, updated manifest icon, offline cache refresh,
+            at guided prompts para swak sa Android/iOS home screens.</li>
+          <li>🧭 <strong>Interactive Navigation</strong> – Pink-gradient hover states + smoother tab animation kaya ramdam
+            mo ang buttery transitions habang nag-iikot sa apat na features.</li>
+          <li>🔍 <strong>Smart Search Fix</strong> – Result list mismatch/residual bug patched; cards ngayon may duration,
+            thumbnail glow, at instant CTA na di naglalag.</li>
+          <li>🎚️ <strong>Conversion UX</strong> – Bitrate selector + progress bars nirestyle na parang glowing gauges para
+            alam mo agad kung anong quality ang swak sa data mo.</li>
+          <li>🧊 <strong>Loading Screen Glow</strong> – Snowfall, aurora burst, at hugot bubbles ang bumabati habang naghihintay,
+            kasama ang adaptive speed notes kapag mabagal ang net.</li>
+          <li>🛡️ <strong>Legal Copy Refresh</strong> – About/TOS/Privacy naglalaman na ng Taglish disclaimer, Pinoy quote,
+            at full breakdown ng personal-use rules sa Christmas tone.</li>
+          <li>⚙️ <strong>Code & Cache Cleanup</strong> – Tinanggal ang duplicate styles, nirecalibrate ang breakpoints,
+            at ni-reset ang service-worker cache list para laging fresh ang glow CSS.</li>
+          <li>🎶 <strong>Playlist Journey</strong> – Added curated hugot suggestions para sa mga walang maisip na kanta
+            at gustong may instant “PH Suggested” carousel.</li>
+          <li>🎁 <strong>Gifting Extras</strong> – Inline promos remind you to send Ko-fi support o i-share ang HimigTube
+            sa barkada, lalo na ngayong gift-giving season.</li>
+          <li>📅 <strong>Release Metadata</strong> – Surfaced release date (Aug 13, 2025 origin / Dec 20, 2025 launch),
+            author credit, at Ko-fi link para kilala ang Pinoy dev sa likod ng build.</li>
+          <li>🧽 <strong>Filtered Music Feed</strong> – Suggested rails auto-skip kids songs, movie trailers, live uploads,
+            at spammy playlists kaya puro legit caroling vibes ang nakikita mo.</li>
+        </ul>
+      </section>
+
+      <section class="modal-section">
+        <h3>📌 Disclaimer</h3>
+        <p>HimigTube is intended for <strong>personal use only</strong>. Please respect original creators.</p>
+        <blockquote class="tagalog-quote">“Pagod ka na bang maghanap ng YouTube to MP3 na gumagana? HimigTube na ang sagot—hugot + meme + music = love.”</blockquote>
+      </section>
+
+      <section class="modal-section">
+        <h3>🙋 About the Developer</h3>
+        <p>Built with love by a Third Year Computer Science student from Biliran Province State University, Philippines 🇵🇭</p>
+      </section>
+
+      <div class="modal-switcher">
+        <button class="pill-link" data-modal-target="tosModal">View Terms of Service</button>
+        <button class="pill-link" data-modal-target="privacyModal">View Privacy Policy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📜 Terms Modal -->
+  <div id="tosModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tosModalTitle">
+    <div class="modal-content animate-fade">
+      <button class="close-btn" data-close-modal>&times;</button>
+      <div class="modal-hero compact">
+        <div>
+          <p class="modal-badge">House Rules</p>
+          <h2 id="tosModalTitle">Terms of Service</h2>
+        </div>
+      </div>
+      <section class="modal-section">
+        <h3>Definition & Scope</h3>
+        <ul>
+          <li>✅ HimigTube is a <strong>personal-use converter</strong>—pareho sa README disclaimer at nakaangkla sa R.A. 10173 (Data Privacy Act) principles.</li>
+          <li>✅ “As-is” ang serbisyo; walang warranty, uptime guarantee, o commercial license.</li>
+          <li>✅ Lahat ng output ay galing sa public YouTube links na ikaw mismo ang nag-input.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Using HimigTube</h3>
+        <ul>
+          <li>✅ Sumunod sa YouTube ToS at copyright ng bawat artist; kumpletong detalye nasa README + site footer, at kinikilalang sensitibo ang data ayon sa R.A. 10173.</li>
+          <li>✅ Ikaw ang responsable sa pag-upload o pag-download gamit ang Smart Search, Video Upload, Music-to-Video,
+            at Bitrate Changer.</li>
+          <li>✅ PWA install, hugot loading, at progress UI ay pampaganda lamang; hindi ito legal permission mag-rehost.</li>
+          <li>✅ Supportahan ang opisyal na streaming/purchase tulad ng in-emphasize sa README “Disclaimer.”</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Responsible Use</h3>
+        <ul>
+          <li>🚫 Walang resale, rehosting, bundling, o pagbebenta ng downloads—ito ang pangunahing rule ng README at Data Privacy commitments.</li>
+          <li>🚫 Iwasan ang infringing/explicit content na labag sa lokal na batas o komunidad.</li>
+          <li>♻️ Service may throttle/ban abusive traffic, scraper bots, o automated bulk downloads.</li>
+          <li>🧊 PWA cache assets (CSS/JS/logo) ay hindi puwedeng gamitin para gumawa ng clone apps.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Third-Party Services & References</h3>
+        <ul>
+          <li>🎬 Uses YouTube Search Python + RapidAPI endpoints purely for lookup; you must follow their respective ToS.</li>
+          <li>📦 Conversion pipeline relies on yt-dlp/FFmpeg binaries—license terms apply when you redistribute outputs.</li>
+          <li>🔗 External inspirations (e.g., YTMP3.as) are credited in the footer; no affiliation is implied.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Feature Availability & Updates</h3>
+        <ul>
+          <li>🔧 Dependencies (yt-dlp, FFmpeg, Django) can change anytime; expect rolling updates gaya ng README changelog.</li>
+          <li>🕒 Walang guaranteed uptime; maintenance or rate limits can pause conversions temporarily.</li>
+          <li>📲 Clearing cache/PWA data removes saved preferences—kailangan ulit mag-opt in sa cookies.</li>
+          <li>💌 Feedback channels: README contact section (Ko-fi/Email) para sa bug reports at hugot suggestions.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>User Rights & Remedies</h3>
+        <ul>
+          <li>📧 Maaari kang mag-request ng content removal o data deletion via <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
+          <li>📣 Suggestions/hugot submissions welcome sa Ko‑fi page linked in the README.</li>
+          <li>🛡️ Kung may abuse report (copyright or privacy), expect acknowledgement within 48 hours via email.</li>
+        </ul>
+      </section>
+      <div class="modal-switcher">
+        <button class="pill-link" data-modal-target="privacyModal">Go to Privacy Policy</button>
+        <button class="pill-link secondary" data-modal-target="infoModal">Back to About</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🛡️ Privacy Modal -->
+  <div id="privacyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-content animate-fade">
+      <button class="close-btn" data-close-modal>&times;</button>
+      <div class="modal-hero compact">
+        <div>
+          <p class="modal-badge">Your Data Matters</p>
+          <h2 id="privacyModalTitle">Privacy Policy</h2>
+        </div>
+      </div>
+      <section class="modal-section">
+        <h3>What We Store</h3>
+        <ul>
+          <li>🔐 Minimal usage data: search terms, feature toggles, conversion counts (analytics per README) processed in good faith per R.A. 10173.</li>
+          <li>🍪 Optional cookies: consent banner choice, UI theme, active tab, install prompt state.</li>
+          <li>📁 Uploaded files: temporary server storage habang tumatakbo ang FFmpeg; auto-delete via cron.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Why We Store It</h3>
+        <ul>
+          <li>⚙️ Performance tuning (adjusting loading speed + hugot progress) ayon sa README technical notes, kasama ang lawful basis sa R.A. 10173.</li>
+          <li>📊 Feature prioritization—alamin kung alin sa 4 na pangunahing modules ang madalas gamitin.</li>
+          <li>🛡️ Abuse detection at service stability (limit rate spikes, bot uploads, o repeated downloads).</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>PWA & Caching Behavior</h3>
+        <ul>
+          <li>📱 Service worker (sw.js) caches styles.css, script.js, loading-screen.css, logo.png—same list as README.</li>
+          <li>🧽 Clearing browser storage removes cached assets/cookies; kailangan ulit mag-load online.</li>
+          <li>🔁 Kapag may bagong release, CACHE_NAME ay ina-update para ma-pull mo ang pinakabagong Christmas UI.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Data Retention</h3>
+        <ul>
+          <li>⏱️ Analytics logs rotate every 30 days; aggregated stats lang ang tinitira for trend tracking in compliance with R.A. 10173 retention rules.</li>
+          <li>🗑️ Conversion artifacts auto-purge once downloads finish or kapag lumampas ng ilang minuto ang job.</li>
+          <li>🔄 Backup snapshots (Render/GitHub) contain code only—no personal data stored in version control.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Your Controls</h3>
+        <ul>
+          <li>🧹 Clear cookies/site data anytime; mawawala ang consent + active-tab memory—isang right to erasure analogue sa R.A. 10173.</li>
+          <li>📧 Request manual deletion via README contact channels kung kailangan ng mas maagang purge.</li>
+          <li>🛑 Kung hindi sang-ayon sa policy na ito, itigil ang paggamit ng HimigTube.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Data Sharing & Security</h3>
+        <ul>
+          <li>🔒 Walang third-party ad trackers o selling of data—consistent sa README “Disclaimer” at sa R.A. 10173 data minimization clause.</li>
+          <li>🧊 Temporary storage + cron deletion para protektahan ang MP3/video uploads pagkatapos ng trabaho.</li>
+          <li>🚨 Security incidents will be disclosed via README/social posts + patch release.</li>
+        </ul>
+      </section>
+      <section class="modal-section">
+        <h3>Third-Party Links & Children’s Privacy</h3>
+        <ul>
+          <li>🌐 External sites (YouTube, Ko-fi, Render) follow their own privacy rules—review them separately at lagi kang sakop ng R.A. 10173 kapag nag-share ng personal info.</li>
+          <li>👧 HimigTube is not intended for children under 13; parental guidance is advised for younger users.</li>
+          <li>📜 By continuing, you acknowledge these third-party and age-related limitations.</li>
+        </ul>
+      </section>
+      <div class="modal-switcher">
+        <button class="pill-link" data-modal-target="tosModal">View Terms of Service</button>
+        <button class="pill-link secondary" data-modal-target="infoModal">Back to About</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🍪 Cookie Notification Banner -->
+  <div id="cookieBanner" class="cookie-banner hidden">
+    <div class="cookie-content">
+      <div class="cookie-text">
+        <h4>🍪 Kumusta! Welcome to HimigTube!</h4>
+        <p>Para sa better experience, gumagamit kami ng cookies. Okay lang ba sa'yo? 😊</p>
+      </div>
+      <div class="cookie-buttons">
+        <button id="acceptCookies" class="cookie-btn accept-btn">✅ Sige, okay lang!</button>
+        <button id="declineCookies" class="cookie-btn decline-btn">❌ Hindi na lang</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

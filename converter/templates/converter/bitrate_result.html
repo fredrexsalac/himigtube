@@ -1,0 +1,274 @@
+{% extends "converter/base.html" %}
+
+{% load static %}
+
+{% block title %}Bitrate Conversion Complete - HimigTube{% endblock %}
+
+{% block content %}
+<div class="result-container animate-fade bitrate-result">
+
+    <h2>🎚️ Audio Quality Enhanced!</h2>
+
+    <!-- 📊 Conversion Details -->
+    <div class="conversion-details">
+        <h3>📋 Conversion Summary:</h3>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">Original File:</span>
+                <span class="detail-value">{{ original_filename }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Original Bitrate:</span>
+                <span class="detail-value">{{ original_bitrate }} kbps</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">New Bitrate:</span>
+                <span class="detail-value highlight">{{ target_bitrate }} {% if target_bitrate == 'flac' %}(Lossless){% else %}kbps{% endif %}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Original Size:</span>
+                <span class="detail-value">{{ original_size }} MB</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">New Size:</span>
+                <span class="detail-value">{{ new_size }} MB</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Quality Change:</span>
+                <span class="detail-value">
+                    {% if quality_improved %}
+                    ✅ Improved
+                    {% else %}
+                    📉 Compressed
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔁 Converting -->
+    <div class="loading-section">
+        <p class="loading-message">⚙️ Converting audio quality...</p>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p class="progress-percent" id="progressPercent">0%</p>
+    </div>
+
+    <!-- ✅ Conversion Complete -->
+    <div class="download-area hidden" id="downloadArea">
+        <div class="result-header">
+            <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="result-logo">
+            <h1 class="result-title">HimigTube</h1>
+            <p class="result-subtitle">Bitrate Enhancer 🎚️</p>
+        </div>
+
+        <div class="quality-comparison">
+            <div class="before-after">
+                <div class="comparison-item before">
+                    <h4>📥 Before</h4>
+                    <p>{{ original_bitrate }} kbps</p>
+                    <p>{{ original_size }} MB</p>
+                </div>
+                <div class="arrow">➡️</div>
+                <div class="comparison-item after">
+                    <h4>📤 After</h4>
+                    <p>{{ target_bitrate }} {% if target_bitrate == 'flac' %}FLAC{% else %}kbps{% endif %}</p>
+                    <p>{{ new_size }} MB</p>
+                </div>
+            </div>
+        </div>
+
+        <p class="success-text">✅ Enhanced quality audio is ready!</p>
+        <a href="{{ download_url }}" class="download-btn" download>⬇️ Download Enhanced Audio</a>
+
+        <div class="quality-info">
+            <h4>💡 Quality Info:</h4>
+            {% if target_bitrate == '128' %}
+            <p>🔉 Good for casual listening and saving storage space</p>
+            {% elif target_bitrate == '192' %}
+            <p>🔊 Balanced quality perfect for most devices</p>
+            {% elif target_bitrate == '256' %}
+            <p>🔊 High quality for music enthusiasts</p>
+            {% elif target_bitrate == '320' %}
+            <p>🔊 Premium MP3 quality - best possible for MP3 format</p>
+            {% elif target_bitrate == 'flac' %}
+            <p>💎 Lossless quality - studio-grade audio preservation</p>
+            {% endif %}
+        </div>
+
+        <div class="back-home">
+            <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
+        </div>
+    </div>
+
+    <!-- 🔧 JS -->
+    <script>
+        let progress = 0;
+        const fill = document.getElementById("progressFill");
+        const area = document.getElementById("downloadArea");
+        const commentText = document.querySelector(".loading-message");
+        const progressPercent = document.getElementById("progressPercent");
+
+        const conversionMessages = [
+            "🎚️ Analyzing audio file...",
+            "📊 Detecting current bitrate and quality...",
+            "⚙️ Converting to {{ target_bitrate }} {% if target_bitrate == 'flac' %}FLAC{% else %}kbps{% endif %}...",
+            "🎵 Enhancing audio quality...",
+            "🔧 Optimizing file size...",
+            "✨ Finalizing conversion...",
+            "✅ Quality enhancement complete!"
+        ];
+
+        let messageIndex = 0;
+        const messageChanger = setInterval(() => {
+            if (messageIndex < conversionMessages.length) {
+                commentText.textContent = conversionMessages[messageIndex];
+                messageIndex++;
+            }
+        }, 1800);
+
+        const simulateProgress = setInterval(() => {
+            progress += Math.random() * 12;
+            const currentProgress = Math.min(progress, 100);
+            fill.style.width = currentProgress + "%";
+            progressPercent.textContent = Math.floor(currentProgress) + "%";
+
+            if (progress >= 100) {
+                clearInterval(simulateProgress);
+                clearInterval(messageChanger);
+                document.querySelector(".loading-section").style.display = "none";
+                area.classList.remove("hidden");
+
+                // ⬇️ Auto-download
+                setTimeout(() => {
+                    const dlBtn = document.querySelector(".download-btn");
+                    if (dlBtn) dlBtn.click();
+                }, 1000);
+            }
+        }, 400);
+    </script>
+</div>
+
+<style>
+    .bitrate-result {
+        color: #111;
+    }
+
+    .bitrate-result h2,
+    .bitrate-result h3,
+    .bitrate-result h4,
+    .bitrate-result p,
+    .bitrate-result span {
+        color: inherit;
+        -webkit-text-stroke: 0;
+        text-shadow: none;
+    }
+
+    .conversion-details {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin: 1.5rem 0;
+        color: inherit;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .detail-label {
+        font-size: 0.9rem;
+        color: #444;
+    }
+
+    .detail-value {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #111;
+    }
+
+    .detail-value.highlight {
+        color: #d28600;
+        font-size: 1.3rem;
+    }
+
+    .quality-comparison {
+        margin: 2rem 0;
+    }
+
+    .before-after {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .comparison-item {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1.5rem;
+        border-radius: 12px;
+        min-width: 150px;
+        text-align: center;
+        color: inherit;
+    }
+
+    .comparison-item.after {
+        background: rgba(255, 183, 71, 0.2);
+        border: 2px solid #d28600;
+    }
+
+    .arrow {
+        font-size: 2rem;
+    }
+
+    .progress-percent {
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #d28600;
+        margin-top: 0.5rem;
+    }
+
+    .quality-info {
+        background: rgba(255, 183, 71, 0.1);
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid #d28600;
+        margin: 1.5rem 0;
+        color: inherit;
+    }
+
+    .quality-info h4 {
+        margin-top: 0;
+        color: #d28600;
+    }
+
+    .quality-btn {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        margin: 0.3rem;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        color: #fff;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .quality-btn:hover {
+        background: rgba(255, 183, 71, 0.3);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

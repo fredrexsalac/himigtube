@@ -1,0 +1,99 @@
+{% extends "converter/base.html" %}
+
+{% load static %}
+
+{% block title %}Music Video Found - HimigTube{% endblock %}
+
+{% block content %}
+<div class="result-container animate-fade">
+    <h2>🎬 Official Music Video Found!</h2>
+
+    {% if thumbnail %}
+    <img src="{{ thumbnail }}" alt="Video Thumbnail" class="result-thumb" />
+    {% endif %}
+
+    <!-- 🎵 Analysis Results -->
+    <div class="analysis-section">
+        <h3>📋 Audio Analysis:</h3>
+        <p><strong>Detected Song:</strong> {{ detected_title }}</p>
+        <p><strong>Artist:</strong> {{ detected_artist }}</p>
+        <p><strong>Duration:</strong> {{ detected_duration }}</p>
+    </div>
+
+    <!-- 🔁 Searching for Official Video -->
+    <div class="loading-section">
+        <p class="loading-message">🔍 Searching for official music video...</p>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+
+    <!-- ✅ Video Found -->
+    <div class="download-area hidden" id="downloadArea">
+        <div class="result-header">
+            <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="result-logo">
+            <h1 class="result-title">HimigTube</h1>
+            <p class="result-subtitle">Music to Video Converter 🎬</p>
+        </div>
+
+        <div class="video-result">
+            <h3>✅ Official Video Found!</h3>
+            <p class="video-title">{{ video_title }}</p>
+            <p class="video-channel">🎤 Channel: {{ channel_name }}</p>
+            <p class="video-views">👁️ {{ view_count }} views</p>
+
+            {% if video_thumbnail %}
+            <img src="{{ video_thumbnail }}" alt="Video Preview" class="video-preview" />
+            {% endif %}
+        </div>
+
+        <p class="success-text">✅ Ready to download the official music video!</p>
+        <a href="{{ download_url }}" class="download-btn" download>⬇️ Download Video</a>
+
+        <div class="video-quality-options">
+            <p>Select Quality:</p>
+            <a href="{{ download_url_720p }}" class="quality-btn" download>720p HD</a>
+            <a href="{{ download_url_1080p }}" class="quality-btn" download>1080p Full HD</a>
+            <a href="{{ download_url_4k }}" class="quality-btn" download>4K Ultra HD</a>
+        </div>
+
+        <div class="back-home">
+            <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
+        </div>
+    </div>
+
+    <!-- 🔧 JS -->
+    <script>
+        let progress = 0;
+        const fill = document.getElementById("progressFill");
+        const area = document.getElementById("downloadArea");
+        const commentText = document.querySelector(".loading-message");
+
+        const searchMessages = [
+            "🔍 Analyzing audio metadata...",
+            "🎵 Searching YouTube for official video...",
+            "🎬 Found matching music video!",
+            "✅ Verifying official source...",
+            "📹 Preparing download link..."
+        ];
+
+        let messageIndex = 0;
+        const messageChanger = setInterval(() => {
+            commentText.textContent = searchMessages[messageIndex % searchMessages.length];
+            messageIndex++;
+        }, 1500);
+
+        const simulateProgress = setInterval(() => {
+            progress += Math.random() * 15;
+            fill.style.width = Math.min(progress, 100) + "%";
+
+            if (progress >= 100) {
+                clearInterval(simulateProgress);
+                clearInterval(messageChanger);
+                document.querySelector(".loading-section").style.display = "none";
+                area.classList.remove("hidden");
+            }
+        }, 350);
+    </script>
+</div>
+{% endblock %}

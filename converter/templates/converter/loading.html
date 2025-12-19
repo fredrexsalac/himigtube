@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HimigTube</title>
+  <link rel="icon" href="{% static 'converter/logo/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'converter/css/loading-screen.css' %}">
+</head>
+
+<body>
+
+  <div class="snow-bg">
+    <div class="snow-glow-layer"></div>
+    <div class="snowfall-layer snowfar"></div>
+    <div class="snowfall-layer snownear"></div>
+    <div class="snow-overlay"></div>
+  </div>
+  <div class="flash-overlay" id="flashOverlay"></div>
+
+  <div class="content-overlay">
+    <div class="loading-card">
+      <div class="logo-orb">
+        <span class="logo-glow"></span>
+        <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="logo">
+      </div>
+
+      <div class="loading-copy">
+        <p class="loading-eyebrow">🎄 Christmas Edition Booting</p>
+        <h1 class="loading-text">Loading HimigTube...</h1>
+        <p class="loading-comment" id="loadingComment">🎵 Hinahanap ang pinakabagong Christmas hit...</p>
+      </div>
+
+      <div class="progress-shell">
+        <div class="progress-stars"></div>
+        <div class="progress-container">
+          <div class="progress-bar" id="progressBar"></div>
+          <div class="progress-sparkle sparkle-one"></div>
+          <div class="progress-sparkle sparkle-two"></div>
+        </div>
+        <div class="progress-meta">
+          <span class="progress-percent" id="percentText">0%</span>
+          <div class="network-stack">
+            <span class="network-info" id="networkInfo" hidden>📊 Downloading: 0 MB / 30 MB</span>
+            <span class="connection-speed" id="connectionSpeed">🔍 Checking signal…</span>
+            <span class="speed-status" id="speedStatus">Calibrating experience…</span>
+          </div>
+        </div>
+      </div>
+
+      <p id="offlineMsg" class="offline-warning">🚫 No Internet Connection. Waiting to reconnect...</p>
+    </div>
+  </div>
+
+  <script type="text/javascript" async src="https://tenor.com/embed.js"></script>
+
+  <script>
+    let progress = 0;
+    let downloadedMB = 0;
+    const totalMB = 30;
+
+    let speedProfile = 'fast';
+    let speedAssessed = true;
+    let currentDelay = 90;
+    let hasMeasuredSpeed = true;
+
+    const progressBar = document.getElementById('progressBar');
+    const percentText = document.getElementById('percentText');
+    const networkInfo = document.getElementById('networkInfo');
+    const offlineMsg = document.getElementById('offlineMsg');
+    const loadingComment = document.getElementById('loadingComment');
+    const connectionSpeed = document.getElementById('connectionSpeed');
+    const speedStatus = document.getElementById('speedStatus');
+    const flashOverlay = document.getElementById('flashOverlay');
+
+    const SPEED_SETTINGS = {
+      slow: {
+        range: [0.4, 0.9],
+        delay: 190,
+        status: "🐢 Slow-level loading to keep things steady (≤ 300 kb/s)."
+      },
+      normal: {
+        range: [1.1, 2.4],
+        delay: 110,
+        status: "📶 Normal-level loading (301-800 kb/s)."
+      },
+      fast: {
+        range: [2.8, 4.6],
+        delay: 65,
+        status: "🚀 Faster-level loading activated (≥ 801 kb/s)!"
+      }
+    };
+
+    // 🎄 Christmas Edition Hugot Lines
+    const comments = [
+      "🎄 Kinukuha ang Christmas playlist ni Jose Mari Chan...",
+      "🎅 Naglo-load ng Pasko vibes...",
+      "⭐ Naghahanap ng Christmas songs mula kay Lizza Mae...",
+      "🔔 Kumokonekta sa North Pole servers...",
+      "🎁 Nag-iisip ng Christmas hugot line...",
+      "🎤 Hinahanap ang 'Christmas in Our Hearts'...",
+      "❄️ Naglalagay ng Christmas magic sa MP3...",
+      "⚡ Nag-download ng Christmas cheer...",
+      "🌟 Nag-sync sa Santa's cloud servers...",
+      "🔄 Nag-process ng high-quality Christmas audio...",
+      "⏳ Sandali lang, malapit nang Pasko..."
+    ];
+
+    function getIncrement() {
+      const [min, max] = SPEED_SETTINGS[speedProfile].range;
+      return Math.random() * (max - min) + min;
+    }
+
+    function scheduleNextUpdate() {
+      setTimeout(updateProgress, currentDelay);
+    }
+
+    function updateProgress() {
+      if (!navigator.onLine) {
+        offlineMsg.style.display = 'block';
+        setTimeout(checkConnection, 3000);
+        return;
+      }
+
+      offlineMsg.style.display = 'none';
+
+      const increment = getIncrement();
+      progress += increment;
+      downloadedMB = (progress / 100) * totalMB;
+
+      if (progress > 100) {
+        progress = 100;
+        downloadedMB = totalMB;
+      }
+
+      progressBar.style.width = `${progress}%`;
+      percentText.innerText = `${Math.floor(progress)}%`;
+      networkInfo.innerText = `📊 Downloading: ${downloadedMB.toFixed(1)} MB / ${totalMB} MB`;
+
+      if (Math.floor(progress) % 15 === 0 && Math.floor(progress) > 0) {
+        const randomIndex = Math.floor(Math.random() * comments.length);
+        loadingComment.innerText = comments[randomIndex];
+      }
+
+      if (progress < 100) {
+        scheduleNextUpdate();
+      } else {
+        loadingComment.innerText = "✅ Tapos na! Redirecting...";
+        const goHome = () => {
+          window.location.href = "{% url 'converter:home' %}";
+        };
+
+        if (flashOverlay) {
+          flashOverlay.classList.add('active');
+          flashOverlay.addEventListener('animationend', goHome, { once: true });
+          setTimeout(goHome, 1500);
+        } else {
+          setTimeout(goHome, 800);
+        }
+      }
+    }
+
+    async function measureConnectionKbps() {
+      if (navigator.connection && typeof navigator.connection.downlink === 'number') {
+        return navigator.connection.downlink * 1000;
+      }
+
+      try {
+        const testUrl = "{% static 'converter/logo/logo.png' %}?cb=" + Date.now();
+        const startTime = performance.now();
+        const response = await fetch(testUrl, { cache: 'no-store' });
+        const blob = await response.blob();
+        const duration = (performance.now() - startTime) / 1000; // seconds
+        if (duration === 0) return 900;
+        const kbps = (blob.size * 8) / duration / 1000;
+        return kbps;
+      } catch (error) {
+        return 600; // fall back to normal profile
+      }
+    }
+
+    function classifySpeed(kbps) {
+      if (kbps <= 300) return 'slow';
+      if (kbps >= 801) return 'fast';
+      return 'normal';
+    }
+
+    function applySpeedProfile(profile, kbps) {
+      speedProfile = profile;
+      currentDelay = SPEED_SETTINGS[profile].delay;
+      connectionSpeed.innerText = `📡 ${Math.round(kbps)} kb/s detected`;
+      speedStatus.innerText = SPEED_SETTINGS[profile].status;
+    }
+
+    async function assessConnectionSpeed() {
+      connectionSpeed.innerText = "🔍 Checking signal…";
+      speedStatus.innerText = "Calibrating experience…";
+      const kbps = await measureConnectionKbps();
+      const profile = classifySpeed(kbps);
+      applySpeedProfile(profile, kbps);
+    }
+
+    async function ensureSpeedMeasurement() {
+      if (hasMeasuredSpeed) return;
+      await assessConnectionSpeed();
+      hasMeasuredSpeed = true;
+    }
+
+    async function checkConnection() {
+      if (navigator.onLine) {
+        offlineMsg.style.display = 'none';
+        await ensureSpeedMeasurement();
+        updateProgress();
+      } else {
+        offlineMsg.style.display = 'block';
+
+        setTimeout(() => {
+          checkConnection();
+        }, 2000);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      checkConnection();
+    });
+  </script>
+
+</body>
+
+</html>
