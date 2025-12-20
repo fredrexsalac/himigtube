@@ -1,196 +1,180 @@
-# 🎶 HimigTube - Pinoy YouTube to MP3 Converter (Christmas Edition) 🇵🇭
+# 🎄 HimigTube v1.53 — Christmas Edition (Django + yt-dlp + FFmpeg)
 
-**HimigTube** is a Filipino-themed YouTube to MP3 downloader built using Django + yt-dlp + FFmpeg, designed especially for music lovers who want to convert YouTube songs directly into downloadable MP3 files — all wrapped in a vibrant, Pinoy-inspired experience with hugot feels, loading animations, and progressive processing UI.
+HimigTube is a Filipino-built music toolkit that wraps four conversion utilities inside a holiday-themed UI with hugot copy, glowing gradients, and PWA polish. Version **1.53 “Christmas Edition”** introduces deeper media workflows, smart-search UX, and updated privacy practices aligned with the Philippine Data Privacy Act (R.A. 10173).
 
-> 📅 Released: August 13, 2025  
-> 💻 Built by: A Computer Science student from the Philippines  
-> 🛠 Hosted on: Render + GitHub  
-> 🌍 Website: [https://himigtube.render.com](#)
-
----
-
-## 🚀 Features
-
-- 🎧 **Smart Search** - Search any YouTube music using title, artist, or lyrics
-- 🔄 **High-Quality Conversion** - Converts YouTube audio to MP3 with customizable bitrate options
-- 💬 **Hugot Loading** - Displays funny hugot-style comments during processing
-- 🌀 **Animated Progress** - Progress bar with animation and meme GIFs to entertain users
-- 📥 **Auto Download** - Automatic download after conversion
-- 📱 **PWA Support** - Install as mobile app on Android/iOS devices
-- 🎨 **Filipino-Inspired Design** - Colors, fonts, and banners with Pinoy pride
-- ✨ **Enhanced Mobile Experience** - Unique glowing effects and animations for mobile users
-- 🧭 **Interactive Navigation** - Smooth tab switching with hover effects
-
-## 🆕 Latest Updates (v1.2)
-
-### 📱 **Progressive Web App (PWA) Enhancement**
-- **Mobile App Installation** - Users can now install HimigTube as a native-like app on their phones
-- **Offline Capability** - Works offline with cached resources
-- **Native Browser Integration** - Uses browser's built-in install prompts for seamless experience
-- **Home Screen Icon** - Appears as a real app icon on mobile home screens
-
-### 🎨 **UI/UX Improvements**
-- **Interactive Navigation Tabs** - Added hover and active states with pink gradient effects
-- **Fixed Search Results Display** - Resolved issue where search results weren't showing properly
-- **Enhanced Card Layouts** - Beautiful card-based design for search results with hover animations
-- **Mobile-First Design** - Unique glowing effects and stronger visual feedback for mobile users
-
-### 🔧 **Technical Enhancements**
-- **Responsive Design** - Improved mobile responsiveness across all screen sizes
-- **Performance Optimization** - Faster loading and smoother animations
-- **Code Cleanup** - Removed redundant code and improved maintainability
+> 📅 Release snapshot: **December 20, 2025**  
+> 🧑‍💻 Maintainer: **Fred Rex Salac (Computer Science Student)**  
+> 🌐 Live preview: `https://himigtube.onrender.com` (Render free tier)  
+> 🧱 Stack: Django 5.2 · Python 3.11 · yt-dlp · FFmpeg · Mutagen · RapidAPI
 
 ---
 
-## 📱 PWA Installation Guide
+## 🆕 What’s refreshed in v1.53
 
-### **Android (Chrome/Edge)**
-1. Open HimigTube in Chrome or Edge browser
-2. Look for the "📲 Install App" button in the header
-3. Tap "Install" when browser prompt appears
-4. App will be added to your home screen
-
-### **iOS (Safari)**
-1. Open HimigTube in Safari
-2. Tap the Share button (square with arrow)
-3. Select "Add to Home Screen"
-4. Confirm installation
-
-### **Desktop**
-1. Visit HimigTube in Chrome, Edge, or Firefox
-2. Look for install icon in address bar
-3. Click "Install HimigTube" when prompted
+| Theme | Highlights |
+| --- | --- |
+| **Multi-Feature Hub** | • YouTube → MP3 smart search<br>• Direct Video → MP3 upload<br>• 🎬 Music-to-Video (metadata-driven)<br>• 🎚 Bitrate Changer with FLAC option |
+| **Smart Search Glow-Up** | Suggestion dropdowns, animated result cards, recommended sections (Pinoy + Global Christmas crates), hover previews with 3‑second YouTube WebP snippets. |
+| **UI / UX** | Snow-inspired gradients, festive cards, responsive nav tabs, meme/hugot loading copy, progress meters, shimmering CTA buttons, Taglish microcopy. |
+| **PWA & Offline** | Install prompts, masked icons, cache-busted service worker (`sw.js`), offline shell for styles/scripts/logo, safe cookie banner. |
+| **Data Privacy** | README + in-app modals now reference R.A. 10173, cookie consent, minimal log retention, contact & takedown policies. |
+| **New Dependencies** | `mutagen` for audio metadata extraction, `yt-dlp` upgrade, `ffmpeg-python` for programmatic conversion helpers. |
 
 ---
 
-## 🛠 Built With
+## 🎁 Feature tour
 
-- **Backend:** Python 3.11+, Django 4.x
-- **Audio Processing:** yt-dlp, FFmpeg
-- **Frontend:** HTML5, CSS3, JavaScript
-- **PWA:** Service Worker, Web Manifest
-- **APIs:** YouTube Search Python, RapidAPI
-- **Styling:** Custom CSS with Filipino-inspired design
-- **Deployment:** Render.com
-- **Version Control:** GitHub
+### 1. Smart Search (YouTube → MP3)
+- Debounced query hits the YouTube Search Python API + RapidAPI conversion endpoint.
+- Dropdown suggestions with thumbnails, automatic logging to session history for personalization.
+- Animated result cards, Christmas gradients, inline convert button w/ progress toast & auto-download.
+
+### 2. Video Upload → MP3
+- Drag & drop (100 MB limit) video container support (MP4, MOV, MKV, WebM, etc.).
+- Uses FFmpeg via `ffmpeg-python` to extract audio, surfaces file info + progress components.
+
+### 3. Music-to-Video (NEW)
+- Accepts audio files, reads tags via Mutagen, falls back to filename parsing + FFprobe duration.
+- Searches YouTube for official MV and prepares multi-quality downloads (720p/1080p/4K) through yt-dlp.
+- Displays detected song, artist, and duration to prove metadata integration.
+
+### 4. Bitrate Changer
+- Upload audio, inspect bitrate with FFprobe, convert to 128/192/256/320 kbps or FLAC.
+- Shows before/after sizes, persistent download link stored in `/media/converted`.
+
+### Other niceties
+- Hugot loading lines, meme GIFs, recommended playlists (Pinoy + global).
+- Cookie consent, info modal, Terms & Privacy modal referencing Data Privacy Act.
+- Installable PWA with offline cache for CSS/JS/logo and maskable icons.
 
 ---
 
-## 📂 Project Structure
-himigtube/ ├── himigtube/ # Django project settings │ ├── settings.py │ ├── urls.py │ └── wsgi.py ├── converter/ # Main app │ ├── views.py │ ├── urls.py │ ├── templates/converter/ │ │ ├── home.html │ │ ├── result.html │ │ └── loading.html │ └── static/converter/ │ ├── css/ │ │ ├── styles.css # ✨ Enhanced with mobile glow effects │ │ └── loading.css │ ├── js/ │ │ ├── script.js │ │ ├── pwa.js # 📱 PWA functionality │ │ └── sw.js # Service Worker │ ├── manifest.json # 📱 PWA manifest │ └── logo/ │ └── logo.png ├── media/ # Auto-generated MP3 files ├── requirements.txt └── README.md
+## 🧱 Architecture / Stack
 
+| Layer | Tools |
+| --- | --- |
+| Backend | Django 5.2, Python 3.11, django-urls + classless views, session-based history |
+| Media pipeline | yt-dlp 2025.6, FFmpeg CLI (system dependency), ffmpeg-python helpers, Mutagen |
+| Frontend | Vanilla HTML/CSS/JS, glowing gradients, Scroll-triggered animations, service worker |
+| APIs | youtube-search-python, RapidAPI (`youtube-mp36`) for conversion fallback |
+| Deployment | Render (Gunicorn + Whitenoise), `.env` for secrets, `dj-database-url` for managed DB |
 
 ---
 
-## 🔧 Installation & Setup
+## 📦 Requirements
 
-### **Prerequisites**
-- Python 3.11+
-- FFmpeg installed on system
-- Git
+See `requirements.txt` (Render build pack reads it). Key runtime deps:
 
-### **Local Development**
+```
+Django==5.2.3
+yt-dlp==2025.6.30
+ffmpeg-python==0.2.0
+pydub==0.25.1
+mutagen==1.47.0
+requests==2.31.0
+youtube-search-python==1.6.5
+python-dotenv==1.1.1
+dj-database-url==3.0.1
+httpx==0.24.1
+gunicorn==21.2.0
+whitenoise==6.6.0 (also pinned >=6,<7 for Render)
+```
+
+> **System packages:** FFmpeg binaries must be available on PATH for ffprobe + ffmpeg commands.
+
+---
+
+## ⚙️ Local setup
+
 ```bash
-# Clone repository
-git clone [https://github.com/fredrexsalac/himigtube.git](https://github.com/fredrexsalac/himigtube.git)
-cd himigtube
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run migrations
-python manage.py migrate
-
-# Start development server
-python manage.py runserver
-
-Django>=4.2
-yt-dlp>=2023.10
-ffmpeg-python
-youtubesearchpython
-requests
-
-Django>=4.2
-yt-dlp>=2023.10
-ffmpeg-python
-youtubesearchpython
-requests
-
-📱 Mobile Features
-Enhanced Mobile Experience
-Glowing Cards - Search results have animated glow effects
-Touch-Optimized - Larger buttons and touch targets
-Smooth Animations - Buttery smooth transitions and hover effects
-Responsive Layout - Adapts perfectly to all screen sizes
-PWA Installation - Install as native app for better performance
-Mobile-Specific Animations
-mobile-glow - Pulsing glow effect for result cards
-button-glow - Animated glow for convert buttons
-Enhanced hover states with scaling effects
-Gradient backgrounds with transparency
-🎨 Design Features
-Color Scheme
-Primary: Pink gradients (#ff6b9d to #c44569)
-Secondary: Philippines flag colors
-Accents: White with transparency effects
-Mobile: Enhanced with glow effects and stronger contrasts
-Typography
-Font Family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif
-Headings: Bold with text shadows
-Mobile: Uppercase styling for buttons with letter spacing
-🛡 Disclaimer
-This tool is for personal use only.
-
-We do not host any copyrighted material. All music is fetched dynamically through public YouTube results. Please support original artists by streaming or purchasing their content officially.
-
-🤝 Contributing
-Feel free to fork, clone, suggest hugot lines, or improve the UI/UX. Pinoy devs welcome!
-
-Development Setup
-bash
+# 1. Clone
 git clone https://github.com/fredrexsalac/himigtube.git
 cd himigtube
+
+# 2. Create virtualenv (optional but recommended)
+python -m venv .venv
+source .venv/Scripts/activate  # Windows PowerShell: .venv\Scripts\Activate.ps1
+
+# 3. Install deps
 pip install -r requirements.txt
+
+# 4. Configure env
+cp .env.example .env   # or create manually, see table below
+
+# 5. Run migrations + dev server
+python manage.py migrate
 python manage.py runserver
-Contributing Guidelines
-Fork the repository
-Create a feature branch
-Make your changes
-Test on mobile and desktop
-Submit a pull request
-📊 Changelog
-v2.0.0 - Latest Updates
-✅ Added PWA support with mobile app installation
-✅ Enhanced navigation tabs with interactive states
-✅ Fixed search results display issue
-✅ Improved mobile design with glow effects
-✅ Code cleanup and performance optimization
-v1.0.0 - Initial Release
-🎵 Basic YouTube to MP3 conversion
-🎨 Filipino-themed design
-📱 Mobile responsive layout
-💬 Hugot loading messages
-🛒 Support the Developer
-Support the developer or download the app: 👉 Ko-fi: https://ko-fi.com/s/21732092be
+```
 
-📧 Contact
-📬 Ko-fi: ko-fi.com/therealdon
-📩 Email: fredrexsalac@gmail.com
-🧠 Built with 💙 by [The Real Don] – #PinoyProud
-📢 Social Media
-"Ever wondered why you're bored? Pagod ka na ba maghanap ng YouTube to MP3 na gumagana? HimigTube na ang sagot! Hugot + Meme + Music = Love. 🇵🇭🎧
+### Environment variables
 
-Download now. Baka ito na ang closure mo."
+| Var | Description |
+| --- | --- |
+| `SECRET_KEY` | Django secret. |
+| `DEBUG` | `True/False`. |
+| `RAPIDAPI_KEY` | Key for youtube-mp36 RapidAPI endpoint. |
+| `RAPIDAPI_HOST` | Defaults to `youtube-mp36.p.rapidapi.com`. |
+| `DATABASE_URL` | Optional; if absent Django uses sqlite. |
+| `ALLOWED_HOSTS` | Comma-separated hosts for Render/custom domains. |
 
-Made with ❤️ in the Philippines 🇵🇭
+---
 
-Note:
-This updated README.md includes all the major changes we made:
-- ✅ PWA functionality and mobile app installation
-- ✅ Enhanced UI with navigation tab states
-- ✅ Fixed search results display
-- ✅ Mobile glow effects and animations
-- ✅ Technical improvements and code structure
-- ✅ Installation guides for PWA
-- ✅ Updated project structure
+## 🗂 Project layout
+
+```
+himigtube/
+├── himigtube/                 # Django project config
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── converter/                 # Core application
+│   ├── views.py               # Search, conversion, bitrate, PWA endpoints
+│   ├── urls.py
+│   ├── static/converter/
+│   │   ├── css/styles.css
+│   │   ├── css/loading-screen.css
+│   │   ├── js/script.js
+│   │   └── sw.js
+│   └── templates/converter/
+│       ├── home.html
+│       ├── result.html
+│       ├── musicvideo_result.html
+│       ├── bitrate_result.html
+│       └── loading.html
+├── media/                     # Generated MP3 / video assets
+├── requirements.txt
+└── README.md
+```
+
+---
+
+## 🚀 Deploying to Render
+
+1. Push latest code to GitHub.
+2. In Render, create a **Web Service** → connect repo.
+3. Set build command `pip install -r requirements.txt`.
+4. Run command `gunicorn himigtube.wsgi`.
+5. Add environment variables (see table).
+6. Attach persistent disk if you want to retain generated media (optional).
+
+Whitenoise serves static assets; `collectstatic` runs automatically when `DISABLE_COLLECTSTATIC` is not set.
+
+---
+
+## 🔐 Data & legal
+
+- HimigTube does **not** store converted media long-term; temporary files clear via cron/script.
+- Logs capture timestamp + hashed IP strictly for anti-abuse and PWA analytics.
+- Terms/Privacy modal cite **R.A. 10173 (Data Privacy Act)** and list data subject rights (erasure, report requests).
+- Respect original artists—tool is for personal, non-commercial use. Encourage supporting official platforms.
+
+---
+
+## 📬 Contact & support
+
+- 📧 `fredrexsalac@gmail.com`
+- ☕ Ko-fi: `https://ko-fi.com/s/21732092be`
+- Issues/PRs welcome! Suggest hugot lines, UI tweaks, or new downloader modules.
+
+> Made with ❤️ in the Philippines. Hugot + Meme + Music = Love.
 

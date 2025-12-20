@@ -929,52 +929,42 @@ def music_to_video(request):
 
 
 def music_video_download(request, video_id):
-    """Download the detected official music video via yt-dlp with selectable quality."""
+    """Return a direct CDN link for the requested quality to avoid heavy downloads on the server."""
     quality = request.GET.get('quality', '720p').lower()
+    # Progressive MP4 for <=720p and audio-only stream to minimize processing.
     format_map = {
-        '720p': 'bestvideo[height<=720]+bestaudio/best[height<=720]',
-        '1080p': 'bestvideo[height<=1080]+bestaudio/best[height<=1080]',
-        '4k': 'bestvideo[height<=2160]+bestaudio/best[height<=2160]',
-        'audio': 'bestaudio/best'
+        '720p': 'best[height<=720][ext=mp4]/best[ext=mp4]',
+        'audio': 'bestaudio[ext=m4a]/bestaudio/best'
     }
     format_selector = format_map.get(quality, format_map['720p'])
-
     youtube_url = f"https://www.youtube.com/watch?v={video_id}"
 
     try:
-        with tempfile.TemporaryDirectory() as temp_dir:
-            output_template = os.path.join(temp_dir, '%(id)s.%(ext)s')
-            ydl_opts = {
-                'format': format_selector,
-                'outtmpl': output_template,
-                'merge_output_format': 'mp4',
-                'quiet': True,
-                'nocheckcertificate': True,
-            }
+        ydl_opts = {
+            'format': format_selector,
+            'quiet': True,
+            'skip_download': True,
+            'noplaylist': True,
+        }
 
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(youtube_url, download=True)
-                downloaded_file = ydl.prepare_filename(info)
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(youtube_url, download=False)
 
-            if not os.path.exists(downloaded_file):
-                raise FileNotFoundError("Downloaded file not found.")
+        stream_url = info.get('url')
+        if not stream_url:
+            requested_formats = info.get('requested_formats') or info.get('formats') or []
+            if requested_formats:
+                stream_url = requested_formats[0].get('url')
 
-            sanitized_title = sanitize_filename(info.get('title', 'himigtube_video'))
-            file_ext = os.path.splitext(downloaded_file)[1] or '.mp4'
+        if not stream_url:
+            raise ValueError("Unable to retrieve stream URL from YouTube.")
 
-            media_dir = os.path.join(settings.MEDIA_ROOT, 'musicvideos')
-            os.makedirs(media_dir, exist_ok=True)
+        return redirect(stream_url)
 
-            final_filename = f"{sanitized_title}_{quality}{file_ext}"
-            final_path = os.path.join(media_dir, final_filename)
-            shutil.copy2(downloaded_file, final_path)
-
-        response = FileResponse(open(final_path, 'rb'), as_attachment=True, filename=final_filename)
-        return response
     except Exception as e:
         print(f"[MUSIC VIDEO DOWNLOAD ERROR]: {e}")
         return render(request, "converter/musicvideo_result.html", {
-            "error": "Failed to prepare the download. Please try again shortly.",
+            "error": "Failed to open the direct video stream. Please try again or choose another quality.",
             "success": False,
         })
 
