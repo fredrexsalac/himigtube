@@ -12,36 +12,47 @@
     <img src="{{ thumbnail }}" alt="Video Thumbnail" class="result-thumb" />
     {% endif %}
 
-    <!-- 🎵 Analysis Results -->
-    <div class="analysis-section">
-        <h3>📋 Audio Analysis:</h3>
-        <p><strong>Detected Song:</strong> {{ detected_title }}</p>
-        <p><strong>Artist:</strong> {{ detected_artist }}</p>
-        <p><strong>Duration:</strong> {{ detected_duration }}</p>
-    </div>
-
-    <!-- 🔁 Searching for Official Video -->
-    <div class="loading-section">
-        <p class="loading-message">🔍 Searching for official music video...</p>
+    <!-- 🔁 Searching progress -->
+    <div class="loading-section" id="loadingSection">
+        <p class="loading-message" id="loadingMessage">🔍 Searching for official music video...</p>
         <div class="progress-bar">
             <div class="progress-fill" id="progressFill"></div>
         </div>
     </div>
 
-    <!-- ✅ Video Found -->
+    <!-- ✅ Full result — shown after progress -->
     <div class="download-area hidden" id="downloadArea">
+
         <div class="result-header">
             <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="result-logo">
             <h1 class="result-title">HimigTube</h1>
             <p class="result-subtitle">Music to Video Converter 🎬</p>
         </div>
 
+        <!-- 🎵 Audio Analysis -->
+        <div class="analysis-section">
+            <h3>📋 Audio Analysis</h3>
+            {% if detected_title %}
+            <p><strong>Detected Song:</strong> {{ detected_title }}</p>
+            {% endif %}
+            {% if detected_artist %}
+            <p><strong>Artist:</strong> {{ detected_artist }}</p>
+            {% endif %}
+            {% if detected_duration %}
+            <p><strong>Duration:</strong> {{ detected_duration }}</p>
+            {% endif %}
+        </div>
+
+        {% if success %}
+        <!-- 📹 Video info -->
         <div class="video-result">
             <h3>✅ Official Video Found!</h3>
+            {% if video_title %}
             <p class="video-title">{{ video_title }}</p>
+            {% endif %}
+            {% if channel_name %}
             <p class="video-channel">🎤 Channel: {{ channel_name }}</p>
-            <p class="video-views">👁️ {{ view_count }} views</p>
-
+            {% endif %}
             {% if video_thumbnail %}
             <img src="{{ video_thumbnail }}" alt="Video Preview" class="video-preview" />
             {% endif %}
@@ -52,10 +63,17 @@
 
         <div class="video-quality-options">
             <p>Select Quality:</p>
-            <a href="{{ download_url_720p }}" class="quality-btn" download>720p HD</a>
+            <a href="{{ download_url_720p }}"  class="quality-btn" download>720p HD</a>
             <a href="{{ download_url_1080p }}" class="quality-btn" download>1080p Full HD</a>
-            <a href="{{ download_url_4k }}" class="quality-btn" download>4K Ultra HD</a>
+            <a href="{{ download_url_4k }}"    class="quality-btn" download>4K Ultra HD</a>
         </div>
+
+        {% else %}
+        <!-- ❌ No video found -->
+        <div class="error-section">
+            <p class="error-text">😔 {{ error|default:"No official video found for this song." }}</p>
+        </div>
+        {% endif %}
 
         <div class="back-home">
             <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
@@ -65,9 +83,10 @@
     <!-- 🔧 JS -->
     <script>
         let progress = 0;
-        const fill = document.getElementById("progressFill");
-        const area = document.getElementById("downloadArea");
-        const commentText = document.querySelector(".loading-message");
+        const fill    = document.getElementById("progressFill");
+        const area    = document.getElementById("downloadArea");
+        const loading = document.getElementById("loadingSection");
+        const msg     = document.getElementById("loadingMessage");
 
         const searchMessages = [
             "🔍 Analyzing audio metadata...",
@@ -77,20 +96,20 @@
             "📹 Preparing download link..."
         ];
 
-        let messageIndex = 0;
-        const messageChanger = setInterval(() => {
-            commentText.textContent = searchMessages[messageIndex % searchMessages.length];
-            messageIndex++;
+        let msgIdx = 0;
+        const msgTimer = setInterval(() => {
+            msg.textContent = searchMessages[msgIdx % searchMessages.length];
+            msgIdx++;
         }, 1500);
 
-        const simulateProgress = setInterval(() => {
+        const progressTimer = setInterval(() => {
             progress += Math.random() * 15;
             fill.style.width = Math.min(progress, 100) + "%";
 
             if (progress >= 100) {
-                clearInterval(simulateProgress);
-                clearInterval(messageChanger);
-                document.querySelector(".loading-section").style.display = "none";
+                clearInterval(progressTimer);
+                clearInterval(msgTimer);
+                loading.style.display = "none";
                 area.classList.remove("hidden");
             }
         }, 350);

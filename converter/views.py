@@ -8,6 +8,65 @@ from collections import Counter
 import os, uuid, re, requests, subprocess, tempfile, json, shutil
 import yt_dlp
 
+# Monkey patch youtubesearchpython ComponentHandler to avoid TypeError when channel ID is None
+from youtubesearchpython.handlers.componenthandler import ComponentHandler
+from youtubesearchpython.core.constants import videoElementKey, playlistElementKey
+
+def patched_getVideoComponent(self, element: dict, shelfTitle: str = None) -> dict:
+    video = element[videoElementKey]
+    component_id = self._getValue(video, ['videoId'])
+    channel_id = self._getValue(video, ['ownerText', 'runs', 0, 'navigationEndpoint', 'browseEndpoint', 'browseId'])
+    component = {
+        'type':                           'video',
+        'id':                              component_id,
+        'title':                           self._getValue(video, ['title', 'runs', 0, 'text']),
+        'publishedTime':                   self._getValue(video, ['publishedTimeText', 'simpleText']),
+        'duration':                        self._getValue(video, ['lengthText', 'simpleText']),
+        'viewCount': {
+            'text':                        self._getValue(video, ['viewCountText', 'simpleText']),
+            'short':                       self._getValue(video, ['shortViewCountText', 'simpleText']),
+        },
+        'thumbnails':                      self._getValue(video, ['thumbnail', 'thumbnails']),
+        'richThumbnail':                   self._getValue(video, ['richThumbnail', 'movingThumbnailRenderer', 'movingThumbnailDetails', 'thumbnails', 0]),
+        'descriptionSnippet':              self._getValue(video, ['detailedMetadataSnippets', 0, 'snippetText', 'runs']),
+        'channel': {
+            'name':                        self._getValue(video, ['ownerText', 'runs', 0, 'text']),
+            'id':                          channel_id,
+            'thumbnails':                  self._getValue(video, ['channelThumbnailSupportedRenderers', 'channelThumbnailWithLinkRenderer', 'thumbnail', 'thumbnails']),
+        },
+        'accessibility': {
+            'title':                       self._getValue(video, ['title', 'accessibility', 'accessibilityData', 'label']),
+            'duration':                    self._getValue(video, ['lengthText', 'accessibility', 'accessibilityData', 'label']),
+        },
+    }
+    component['link'] = 'https://www.youtube.com/watch?v=' + (component_id or '')
+    component['channel']['link'] = 'https://www.youtube.com/channel/' + (channel_id or '')
+    component['shelfTitle'] = shelfTitle
+    return component
+
+def patched_getPlaylistComponent(self, element: dict) -> dict:
+    playlist = element[playlistElementKey]
+    playlist_id = self._getValue(playlist, ['playlistId'])
+    channel_id = self._getValue(playlist, ['shortBylineText', 'runs', 0, 'navigationEndpoint', 'browseEndpoint', 'browseId'])
+    component = {
+        'type':                           'playlist',
+        'id':                             playlist_id,
+        'title':                          self._getValue(playlist, ['title', 'simpleText']),
+        'videoCount':                     self._getValue(playlist, ['videoCount']),
+        'channel': {
+            'name':                       self._getValue(playlist, ['shortBylineText', 'runs', 0, 'text']),
+            'id':                         channel_id,
+        },
+        'thumbnails':                     self._getValue(playlist, ['thumbnailRenderer', 'playlistVideoThumbnailRenderer', 'thumbnail', 'thumbnails']),
+    }
+    component['link'] = 'https://www.youtube.com/playlist?list=' + (playlist_id or '')
+    component['channel']['link'] = 'https://www.youtube.com/channel/' + (channel_id or '')
+    return component
+
+ComponentHandler._getVideoComponent = patched_getVideoComponent
+ComponentHandler._getPlaylistComponent = patched_getPlaylistComponent
+
+
 # Your RapidAPI credentials
 RAPIDAPI_KEY = "52e6b02768msh62880254bc3809fp1f4474jsn915acd488aaa"
 RAPIDAPI_HOST = "youtube-mp36.p.rapidapi.com"
@@ -212,6 +271,8 @@ def get_recommended_songs(request=None):
                                 break
                                 
                             video_id = video.get('id')
+                            if not video_id:
+                                continue
                             title = video.get('title', 'Unknown Title')
                             link = f"https://www.youtube.com/watch?v={video_id}"
                             thumbnail = video.get('thumbnails')[0]['url'] if video.get('thumbnails') else ''
@@ -248,30 +309,30 @@ def get_recommended_songs(request=None):
     try:
         # Only use fallback songs if no personalized recommendations exist
         if len(recommended) == 0:
-            # Fallback to manual Filipino Christmas favorites
+            # 🌴 Trending OPM Summer 2025-2026
             ph_fallback = [
-                "Jose Mari Chan Christmas in Our Hearts official music video",
-                "Ben&Ben Bibingka Christmas song official music video",
-                "SB19 Ligaya Christmas version official music video",
-                "Sarah Geronimo Star ng Pasko official music video",
-                "BINI Paskong Walang Hanggan official music video",
-                "December Avenue Sa Paskong Darating official music video"
+                "BINI Na Na Na official music video 2025",
+                "SB19 Gento official music video",
+                "Ben&Ben Lifetime official music video",
+                "Arthur Nery Selos official music video",
+                "Zack Tabudlo Pano official music video",
+                "Cup of Joe Paraluman official music video",
             ]
-            
-            # Complement with global staples so mix isn't pure OPM
+
+            # 🌍 Global trending summer hits 2025-2026
             global_fallback = [
-                "Mariah Carey All I Want For Christmas Is You official music video",
-                "Michael Buble It's Beginning to Look a Lot Like Christmas official music video",
-                "Ariana Grande Santa Tell Me official music video",
-                "Wham Last Christmas official music video",
-                "Kelly Clarkson Underneath the Tree official music video",
-                "Pentatonix Mary Did You Know official music video",
-                "Brenda Lee Rockin Around the Christmas Tree official music video",
-                "Andy Williams It's The Most Wonderful Time of the Year official music video",
-                "Nat King Cole The Christmas Song official music video",
-                "Band Aid Do They Know It's Christmas official music video",
-                "Frank Sinatra Have Yourself a Merry Little Christmas official music video",
-                "Bing Crosby White Christmas official music video"
+                "Sabrina Carpenter Espresso official music video",
+                "Billie Eilish Birds of a Feather official music video",
+                "Chappell Roan Good Luck Babe official music video",
+                "Kendrick Lamar Not Like Us official music video",
+                "Charli XCX 360 official music video",
+                "Gracie Abrams That's So True official music video",
+                "Benson Boone Beautiful Things official music video",
+                "Teddy Swims Lose Control official music video",
+                "Shaboozey A Bar Song official music video",
+                "Post Malone I Had Some Help official music video",
+                "Ariana Grande we can't be friends official music video",
+                "Lady Gaga Disease official music video",
             ]
             
             fallback_songs = ph_fallback + global_fallback
@@ -286,6 +347,8 @@ def get_recommended_songs(request=None):
                     if results_data:
                         video = results_data[0]
                         video_id = video.get('id')
+                        if not video_id:
+                            continue
                         title = video.get('title', 'Unknown Title')
                         link = f"https://www.youtube.com/watch?v={video_id}"
                         thumbnail = video.get('thumbnails')[0]['url'] if video.get('thumbnails') else ''
@@ -316,129 +379,141 @@ def get_recommended_songs(request=None):
     return recommended[:12]  # Return max 12 recommendations
 
 def get_discovery_recommendations():
-    """Get Christmas-themed global and Filipino music recommendations for discovery"""
+    """Get trending Summer 2025-2026 global and OPM music recommendations for discovery"""
     discovery_songs = []
-    
-    filipino_christmas_pool = [
+
+    filipino_summer_pool = [
         {
-            "artist": "Jose Mari Chan",
-            "label": "Jose Mari Chan 🎅 (Ninong ng Paskong Playlist)",
-            "query": "Jose Mari Chan Christmas in Our Hearts official music video"
-        },
-        {
-            "artist": "Ben&Ben",
-            "label": "Ben&Ben ❄️ (Bibingka Guardians)",
-            "query": "Ben&Ben Bibingka Christmas song official music video"
+            "artist": "BINI",
+            "label": "BINI 🌴 (P-Pop Summer Queens)",
+            "query": "BINI Na Na Na official music video"
         },
         {
             "artist": "SB19",
-            "label": "SB19 🎁 (P-Pop Carol Unit)",
-            "query": "SB19 Ligaya Christmas version official music video"
+            "label": "SB19 ☀️ (P-Pop Summer Kings)",
+            "query": "SB19 Gento official music video"
         },
         {
-            "artist": "BINI",
-            "label": "BINI 🎀 (Holiday Queens)",
-            "query": "BINI Paskong Walang Hanggan official music video"
+            "artist": "Ben&Ben",
+            "label": "Ben&Ben 🎵 (Indie Summer Vibes)",
+            "query": "Ben&Ben Lifetime official music video"
         },
         {
-            "artist": "Sarah Geronimo",
-            "label": "Sarah Geronimo 🌟 (Queen of Star ng Pasko)",
-            "query": "Sarah Geronimo Star ng Pasko official music video"
+            "artist": "Arthur Nery",
+            "label": "Arthur Nery 🌊 (OPM Hugot Summer)",
+            "query": "Arthur Nery Selos official music video"
+        },
+        {
+            "artist": "Zack Tabudlo",
+            "label": "Zack Tabudlo 🎸 (OPM Summer Anthem)",
+            "query": "Zack Tabudlo Pano official music video"
+        },
+        {
+            "artist": "Cup of Joe",
+            "label": "Cup of Joe 🎶 (Indie OPM Feels)",
+            "query": "Cup of Joe Paraluman official music video"
         },
         {
             "artist": "December Avenue",
-            "label": "December Avenue 🎄 (Hugot Carolers)",
-            "query": "December Avenue Sa Paskong Darating official music video"
-        }
+            "label": "December Avenue 🌅 (Summer Hugot)",
+            "query": "December Avenue Kung Di Rin Lang Ikaw official music video"
+        },
+        {
+            "artist": "Unique Salonga",
+            "label": "Unique Salonga 🏖 (OPM Breakout)",
+            "query": "Unique Salonga Pare Mahal Mo Raw Ako official music video"
+        },
     ]
-    
-    global_christmas_pool = [
+
+    global_summer_pool = [
         {
-            "artist": "Mariah Carey",
-            "label": "Mariah Carey 🎤 (Queen of \"All I Want\")",
-            "query": "Mariah Carey All I Want For Christmas Is You official music video"
+            "artist": "Sabrina Carpenter",
+            "label": "Sabrina Carpenter ☕ (Summer 2025 It-Girl)",
+            "query": "Sabrina Carpenter Espresso official music video"
         },
         {
-            "artist": "Michael Bublé",
-            "label": "Michael Bublé ☕ (Defrosted for December)",
-            "query": "Michael Buble It's Beginning to Look a Lot Like Christmas official music video"
+            "artist": "Billie Eilish",
+            "label": "Billie Eilish 🐦 (Hit Me Hard Era)",
+            "query": "Billie Eilish Birds of a Feather official music video"
         },
         {
-            "artist": "Pentatonix",
-            "label": "Pentatonix 🎶 (A Cappella Elves)",
-            "query": "Pentatonix Mary Did You Know official music video"
+            "artist": "Chappell Roan",
+            "label": "Chappell Roan 🌹 (Summer 2025 Breakout)",
+            "query": "Chappell Roan Good Luck Babe official music video"
         },
         {
-            "artist": "Kelly Clarkson",
-            "label": "Kelly Clarkson 🎁 (Pop Santa's Ate)",
-            "query": "Kelly Clarkson Underneath the Tree official music video"
+            "artist": "Kendrick Lamar",
+            "label": "Kendrick Lamar 👑 (Hip-Hop Summer Dominator)",
+            "query": "Kendrick Lamar Not Like Us official music video"
+        },
+        {
+            "artist": "Charli XCX",
+            "label": "Charli XCX ⚡ (Brat Summer Energy)",
+            "query": "Charli XCX 360 official music video"
+        },
+        {
+            "artist": "Benson Boone",
+            "label": "Benson Boone 🌟 (Global Breakout 2025)",
+            "query": "Benson Boone Beautiful Things official music video"
+        },
+        {
+            "artist": "Teddy Swims",
+            "label": "Teddy Swims 🎤 (R&B Summer Vibes)",
+            "query": "Teddy Swims Lose Control official music video"
+        },
+        {
+            "artist": "Shaboozey",
+            "label": "Shaboozey 🤠 (Country Summer Smash)",
+            "query": "Shaboozey A Bar Song official music video"
+        },
+        {
+            "artist": "Post Malone",
+            "label": "Post Malone 🌻 (Country Crossover 2025)",
+            "query": "Post Malone I Had Some Help official music video"
+        },
+        {
+            "artist": "Gracie Abrams",
+            "label": "Gracie Abrams 💫 (Summer Indie Pop)",
+            "query": "Gracie Abrams That's So True official music video"
         },
         {
             "artist": "Ariana Grande",
-            "label": "Ariana Grande ✨ (Santa Tell Me Boss)",
-            "query": "Ariana Grande Santa Tell Me official music video"
+            "label": "Ariana Grande 🌸 (Eternal Sunshine Era)",
+            "query": "Ariana Grande we can't be friends official music video"
         },
         {
-            "artist": "Wham!",
-            "label": "Wham! 🧣 (Last Christmas Legends)",
-            "query": "Wham Last Christmas official music video"
+            "artist": "Lady Gaga",
+            "label": "Lady Gaga 🎭 (Mayhem Era 2025)",
+            "query": "Lady Gaga Disease official music video"
         },
-        {
-            "artist": "Brenda Lee",
-            "label": "Brenda Lee 🎀 (Rockin’ Around Queen)",
-            "query": "Brenda Lee Rockin Around the Christmas Tree official music video"
-        },
-        {
-            "artist": "Andy Williams",
-            "label": "Andy Williams ☃️ (Most Wonderful Tito)",
-            "query": "Andy Williams It's the Most Wonderful Time of the Year official music video"
-        },
-        {
-            "artist": "Nat King Cole",
-            "label": "Nat King Cole 🔔 (Chestnut Crooner)",
-            "query": "Nat King Cole The Christmas Song official music video"
-        },
-        {
-            "artist": "Band Aid",
-            "label": "Band Aid 🌍 (Do They Know Squad)",
-            "query": "Band Aid Do They Know It's Christmas official music video"
-        },
-        {
-            "artist": "Bing Crosby",
-            "label": "Bing Crosby ❄️ (White Christmas Classic)",
-            "query": "Bing Crosby White Christmas official music video"
-        },
-        {
-            "artist": "Frank Sinatra",
-            "label": "Frank Sinatra 🎩 (Chairman of the Carol Board)",
-            "query": "Frank Sinatra Have Yourself a Merry Little Christmas official music video"
-        }
     ]
-    
+
     try:
         import random
-        selected_filipino = random.sample(filipino_christmas_pool, min(3, len(filipino_christmas_pool)))
-        selected_global = random.sample(global_christmas_pool, min(3, len(global_christmas_pool)))
+        selected_filipino = random.sample(filipino_summer_pool, min(3, len(filipino_summer_pool)))
+        selected_global = random.sample(global_summer_pool, min(3, len(global_summer_pool)))
         all_selected_entries = selected_filipino + selected_global
-        
+
         for entry in all_selected_entries:
             if len(discovery_songs) >= 12:
                 break
-            
+
             try:
                 videos_search = VideosSearch(entry["query"], limit=2)
                 results_data = videos_search.result().get('result', [])
-                
+
                 for video in results_data:
                     if len(discovery_songs) >= 12:
                         break
-                    
+
                     video_id = video.get('id')
+                    if not video_id:
+                        continue
                     title = video.get('title', 'Unknown Title')
                     link = f"https://www.youtube.com/watch?v={video_id}"
                     thumbnail = video.get('thumbnails')[0]['url'] if video.get('thumbnails') else ''
                     duration = video.get('duration', 'N/A')
-                    
+
                     if (any(keyword in title.lower() for keyword in ['music', 'official', 'mv', 'video', 'song', 'audio']) and
                         not is_kids_content(title) and
                         not is_movie_content(title) and
@@ -456,14 +531,14 @@ def get_discovery_recommendations():
                             'artist_type': artist_type,
                             'source': 'discovery'
                         })
-                            
+
             except Exception as e:
                 print(f"[DISCOVERY RECOMMENDATION ERROR for {entry['artist']}]: {e}")
                 continue
-                
+
     except Exception as e:
         print(f"[DISCOVERY RECOMMENDATIONS ERROR]: {e}")
-    
+
     return discovery_songs
 
 def format_duration_label(seconds: float | None) -> str:
@@ -528,6 +603,8 @@ def home(request):
 
         for video in results_data:
             video_id = video.get('id')
+            if not video_id:
+                continue
             title = video.get('title', 'Unknown Title')
             link = f"https://www.youtube.com/watch?v={video_id}"
             thumbnail = video.get('thumbnails')[0]['url'] if video.get('thumbnails') else ''

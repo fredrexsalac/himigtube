@@ -2,10 +2,25 @@
   max-width: 600px;
   margin: 2rem auto;
   text-align: center;
-  padding: 1rem;
+  padding: 1.5rem;
   border-radius: 1rem;
   background: #fff4f8;
   box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  /* Force all text dark — global body sets color:#fff which bleeds in */
+  color: #1e1e2e;
+}
+
+/* Override EVERYTHING inside the card to be dark */
+.result-container h1,
+.result-container h2,
+.result-container h3,
+.result-container p,
+.result-container span,
+.result-container a:not(.download-btn) {
+  color: #1e1e2e;
+  -webkit-text-fill-color: #1e1e2e;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
 }
 
 .meme-container {
@@ -22,6 +37,8 @@
 .loading-message {
   font-weight: bold;
   color: #d86f87;
+  -webkit-text-fill-color: #d86f87;
+  text-shadow: none;
   margin-bottom: 0.5rem;
   animation: fadeIn 0.3s ease;
 }
@@ -71,23 +88,34 @@
   display: block;
   margin-top: 1.5rem;
   color: #555;
+  -webkit-text-fill-color: #555;
+  text-shadow: none;
   text-decoration: underline;
 }
 
-.result-header {
-  text-align: center;
-  margin-bottom: 1rem;
+.result-subtitle {
+  font-size: 0.95rem;
+  color: #555;
+  -webkit-text-fill-color: #555;
+  text-shadow: none;
+  margin: 0;
 }
 
 .result-logo {
   width: 70px;
-  height: auto;
+  height: 70px;           /* force square — no oval */
+  border-radius: 50%;
+  object-fit: cover;
+  padding: 0;
+  background: transparent;
   margin-bottom: 0.5rem;
+  box-shadow: 0 4px 16px rgba(255, 78, 137, 0.25);
 }
 
 .result-title {
   font-size: 1.8rem;
   font-weight: bold;
+  font-family: 'Righteous', sans-serif;
   color: #ff4e89;
   margin: 0;
 }
@@ -96,6 +124,19 @@
   font-size: 0.95rem;
   color: #555;
   margin: 0;
+}
+
+/* ✅ Success message — was invisible on white bg */
+.success-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a7a4a;          /* clear green on white */
+  background: rgba(0, 200, 100, 0.10);
+  border: 1px solid rgba(0, 180, 80, 0.25);
+  border-radius: 10px;
+  padding: 0.55rem 1rem;
+  display: inline-block;
+  margin-bottom: 1.2rem;
 }
 
 /* 🔧 Mobile Responsiveness */
@@ -107,6 +148,7 @@
 
   .result-logo {
     width: 50px;
+    height: 50px;
   }
 
   .result-title {
@@ -169,4 +211,111 @@
   .home-link {
     font-size: 0.85rem;
   }
+}
+
+/* ── Music to Video result extras ─────────────────────── */
+.analysis-section {
+  background: rgba(20, 184, 166, 0.08);
+  border: 1px solid rgba(20, 184, 166, 0.25);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  text-align: left;
+}
+
+.analysis-section h3 {
+  color: #0d9488;
+  -webkit-text-fill-color: #0d9488;
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+}
+
+.analysis-section p {
+  color: #1e1e2e;
+  -webkit-text-fill-color: #1e1e2e;
+  font-size: 0.92rem;
+  margin: 0.25rem 0;
+  text-shadow: none;
+}
+
+.video-result {
+  margin: 1rem 0;
+}
+
+.video-result h3 {
+  color: #1a7a4a;
+  -webkit-text-fill-color: #1a7a4a;
+  margin-bottom: 0.5rem;
+}
+
+.video-title {
+  font-weight: 700;
+  color: #1e1e2e !important;
+  -webkit-text-fill-color: #1e1e2e !important;
+  font-size: 1rem;
+  margin: 0.25rem 0;
+}
+
+.video-channel,
+.video-views {
+  color: #555 !important;
+  -webkit-text-fill-color: #555 !important;
+  font-size: 0.9rem;
+  margin: 0.2rem 0;
+  text-shadow: none;
+}
+
+.video-preview {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 10px;
+  margin: 0.75rem auto;
+  display: block;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.video-quality-options {
+  margin: 1rem 0;
+}
+
+.video-quality-options p {
+  color: #555;
+  -webkit-text-fill-color: #555;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.quality-btn {
+  display: inline-block;
+  margin: 0.25rem;
+  padding: 0.4rem 0.9rem;
+  background: linear-gradient(135deg, #14b8a6, #0284c7);
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 3px 10px rgba(20,184,166,0.3);
+}
+
+.quality-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(20,184,166,0.45);
+}
+
+.error-section {
+  background: rgba(255, 80, 80, 0.08);
+  border: 1px solid rgba(255, 80, 80, 0.25);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.error-text {
+  color: #c0392b !important;
+  -webkit-text-fill-color: #c0392b !important;
+  font-weight: 600;
+  text-shadow: none;
 }
