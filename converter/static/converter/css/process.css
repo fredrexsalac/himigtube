@@ -319,3 +319,56 @@
   font-weight: 600;
   text-shadow: none;
 }
+
+/* ── Error state ──────────────────────────────────────── */
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+}
+
+.error-icon {
+  font-size: 3.5rem;
+}
+
+.error-heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #c0392b;
+  -webkit-text-fill-color: #c0392b;
+  margin: 0;
+  text-shadow: none;
+}
+
+.error-text {
+  font-size: 1rem;
+  color: #555 !important;
+  -webkit-text-fill-color: #555 !important;
+  text-shadow: none;
+  text-align: center;
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+/* ── Result song title ────────────────────────────────── */
+.result-song-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1e1e2e;
+  -webkit-text-fill-color: #1e1e2e;
+  text-shadow: none;
+  margin: 0 0 1rem;
+  line-height: 1.4;
+}
+
+/* ── Result thumbnail ─────────────────────────────────── */
+.result-thumb {
+  width: 100%;
+  max-width: 280px;
+  border-radius: 12px;
+  margin: 0.5rem auto 1rem;
+  display: block;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+}

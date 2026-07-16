@@ -224,10 +224,13 @@ function showInstallSuccessMessage() {
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', async () => {
         try {
-            const registration = await navigator.serviceWorker.register('/static/converter/js/sw.js');
-            console.log('🔧 Service Worker registered successfully:', registration.scope);
+            // Use absolute path from root so it works in both dev and production
+            const swPath = '/static/converter/js/sw.js';
+            const registration = await navigator.serviceWorker.register(swPath, { scope: '/' });
+            console.log('🔧 Service Worker registered:', registration.scope);
         } catch (error) {
-            console.log('❌ Service Worker registration failed:', error);
+            // SW failing is non-fatal — app still works without it
+            console.log('ℹ️ Service Worker not registered (non-fatal):', error.message);
         }
     });
 }

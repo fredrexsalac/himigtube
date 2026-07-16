@@ -1,56 +1,92 @@
 {% extends "converter/base.html" %}
-
 {% load static %}
 
-{% block title %}Download Ready - HimigTube{% endblock %}
+{% block title %}
+  {% if success %}Download Ready{% else %}Conversion Failed{% endif %} - HimigTube
+{% endblock %}
 
 {% block content %}
 <div class="result-container animate-fade">
-  <h2>🎵 Na-convert na: {{ title }}</h2>
+
+  {% if not success or error %}
+  <!-- ❌ ERROR STATE -->
+  <div class="error-state">
+    <div class="error-icon">😔</div>
+    <h2 class="error-heading">Something went wrong</h2>
+    <p class="error-text">{{ error|default:"An unexpected error occurred. Please try again." }}</p>
+    <a href="{% url 'converter:home' %}" class="download-btn" style="text-decoration:none;">
+      ⬅️ Bumalik sa Home
+    </a>
+  </div>
+
+  {% else %}
+  <!-- ✅ SUCCESS STATE -->
+
+  <!-- Song title header -->
+  {% if title %}
+  <h2 class="result-song-title">
+    {% if is_video_conversion %}🎬{% else %}🎵{% endif %}
+    Na-convert na: {{ title }}
+  </h2>
+  {% endif %}
 
   {% if thumbnail %}
     <img src="{{ thumbnail }}" alt="Thumbnail" class="result-thumb" />
   {% endif %}
 
-  <!-- 🐱 Meme while waiting -->
+  <!-- 🐱 Meme while progress runs -->
   <div class="meme-container" id="memeContainer">
-    <div class="tenor-gif-embed" data-postid="6062928582326868864" data-share-method="host" data-aspect-ratio="0.919679" data-width="100%">
-      <a href="https://tenor.com/view/cat-catlaun-wash-washed-laundry-gif-6062928582326868864">Cat Catlaun GIF</a> from
-      <a href="https://tenor.com/search/cat-gifs">Cat GIFs</a>
+    <div class="tenor-gif-embed"
+         data-postid="6062928582326868864"
+         data-share-method="host"
+         data-aspect-ratio="0.919679"
+         data-width="100%">
+      <a href="https://tenor.com/view/cat-catlaun-wash-washed-laundry-gif-6062928582326868864">Cat GIF</a>
     </div>
     <script async src="https://tenor.com/embed.js"></script>
   </div>
 
-  <!-- 🔁 Loading -->
-  <div class="loading-section">
-    <p class="loading-message">⏳ Sandali lang ha… kinoconvert pa.</p>
+  <!-- 🔁 Progress -->
+  <div class="loading-section" id="loadingSection">
+    <p class="loading-message" id="loadingMessage">⏳ Sandali lang ha… kinoconvert pa.</p>
     <div class="progress-bar">
       <div class="progress-fill" id="progressFill"></div>
     </div>
   </div>
 
-  <!-- ✅ Download Ready -->
+  <!-- ✅ Download area — hidden until progress done -->
   <div class="download-area hidden" id="downloadArea">
     <div class="result-header">
-      <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="result-logo">
+      <img src="{% static 'converter/logo/logo.png' %}"
+           alt="HimigTube Logo" class="result-logo">
       <h1 class="result-title">HimigTube</h1>
-      <p class="result-subtitle">Pinoy YouTube to MP3 Converter 🇵🇭</p>
+      <p class="result-subtitle">
+        {% if is_video_conversion %}
+          Video to MP3 Converter 🎬
+        {% else %}
+          Pinoy YouTube to MP3 Converter 🇵🇭
+        {% endif %}
+      </p>
     </div>
 
     <p class="success-text">✅ Handa na ang iyong MP3!</p>
-    <a href="{{ download_url }}" class="download-btn" download>⬇️ I-download ang MP3</a>
+
+    <a href="{{ download_url }}" class="download-btn" download>
+      ⬇️ I-download ang MP3
+    </a>
+
     <div class="back-home">
       <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
     </div>
   </div>
 
-  <!-- 🔧 JS -->
   <script>
     let progress = 0;
-    const fill = document.getElementById("progressFill");
-    const area = document.getElementById("downloadArea");
-    const commentText = document.querySelector(".loading-message");
-    const meme = document.getElementById("memeContainer");
+    const fill    = document.getElementById("progressFill");
+    const area    = document.getElementById("downloadArea");
+    const loading = document.getElementById("loadingSection");
+    const msg     = document.getElementById("loadingMessage");
+    const meme    = document.getElementById("memeContainer");
 
     const hugotLines = [
       "💬 Iniintindi ka pa rin niya kahit hindi mo na siya kinakausap...",
@@ -63,31 +99,27 @@
       "🔄 Reprocessing... kasi minsan kailangan mo rin ng second chance.",
       "💔 Nag-buffer ka rin ba nung iniwan ka niya?",
       "🎚️ I-adjust natin… baka masyadong mahina ang pagmamahal.",
-      "📼 Minsan, kailangan mo lang i-rewind para ma-realize ang lahat.",
-      "📻 Si Lizza daw mahilig sa OPM... pero ikaw, baka 'di niya pinapakinggan.",
-      "💌 Hindi lahat ng draft nai-send. Minsan, tulad ng feelings mo kay Lizza.",
-      "🧃 Chill ka lang… parang si Lizza minsan, tahimik pero mabigat sa damdamin.",
-      "📱 Kahit i-convert mo lahat ng songs, 'di pa rin siya babalik."
+      "📼 Minsan, kailangan mo lang i-rewind para ma-realize ang lahat."
     ];
 
-    let commentIndex = 0;
-    const commentChanger = setInterval(() => {
-      commentText.textContent = hugotLines[commentIndex % hugotLines.length];
-      commentIndex++;
+    let idx = 0;
+    const msgTimer = setInterval(() => {
+      msg.textContent = hugotLines[idx % hugotLines.length];
+      idx++;
     }, 2500);
 
-    const simulateProgress = setInterval(() => {
+    const progressTimer = setInterval(() => {
       progress += Math.random() * 20;
       fill.style.width = Math.min(progress, 100) + "%";
 
       if (progress >= 100) {
-        clearInterval(simulateProgress);
-        clearInterval(commentChanger);
-        document.querySelector(".loading-section").style.display = "none";
-        area.classList.remove("hidden");
+        clearInterval(progressTimer);
+        clearInterval(msgTimer);
+        loading.style.display = "none";
         if (meme) meme.style.display = "none";
+        area.classList.remove("hidden");
 
-        // ⬇️ Auto-download
+        // Auto-download after 1 second
         setTimeout(() => {
           const dlBtn = document.querySelector(".download-btn");
           if (dlBtn) dlBtn.click();
@@ -95,5 +127,7 @@
       }
     }, 400);
   </script>
+
+  {% endif %}
 </div>
 {% endblock %}

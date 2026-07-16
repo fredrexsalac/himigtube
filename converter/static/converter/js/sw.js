@@ -1,12 +1,11 @@
-// 🔧 HimigTube Service Worker
-// Handles caching and offline functionality for PWA
-
-const CACHE_NAME = 'himigtube-v1.2';
+// 🔧 HimigTube Service Worker — Summer Edition 2026
+const CACHE_NAME = 'himigtube-summer-v2.0';
 const urlsToCache = [
-  '/',
+  '/home/',                                        // correct entry point
   '/static/converter/css/styles.css',
   '/static/converter/css/process.css',
   '/static/converter/css/loading-screen.css',
+  '/static/converter/css/pwa-styles.css',
   '/static/converter/js/script.js',
   '/static/converter/js/pwa.js',
   '/static/converter/logo/logo.png',
