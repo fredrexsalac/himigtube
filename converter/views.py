@@ -650,6 +650,27 @@ def home(request):
 def result(request):
     return render(request, 'converter/result.html')
 
+
+def serve_converted_file(request, filename):
+    """Serve a converted MP3/audio file from media/converted/ — works in dev and production."""
+    import mimetypes
+    file_path = os.path.join(settings.MEDIA_ROOT, 'converted', filename)
+
+    if not os.path.exists(file_path):
+        from django.http import Http404
+        raise Http404("File not found — it may have expired. Please convert again.")
+
+    mime_type, _ = mimetypes.guess_type(file_path)
+    mime_type = mime_type or 'application/octet-stream'
+
+    response = FileResponse(
+        open(file_path, 'rb'),
+        content_type=mime_type,
+        as_attachment=True,
+        filename=filename,
+    )
+    return response
+
 def process(request):
     if request.method == "POST":
         video_id = request.POST.get("video_id")
@@ -865,8 +886,8 @@ def video_upload(request):
                     import shutil
                     shutil.copy2(mp3_path, final_mp3_path)
                     
-                    # Generate download URL
-                    download_url = f"{settings.MEDIA_URL}converted/{mp3_filename}"
+                    # Generate download URL using the dedicated serve view (works in dev + production)
+                    download_url = f"/download/{mp3_filename}"
                     
                     return render(request, "converter/result.html", {
                         "title": f"{sanitized_name}",
@@ -1125,7 +1146,7 @@ def bitrate_changer(request):
                     original_size = round(audio_file.size / (1024 * 1024), 2)
                     new_size = round(os.path.getsize(final_path) / (1024 * 1024), 2)
                     
-                    download_url = f"{settings.MEDIA_URL}converted/{final_filename}"
+                    download_url = f"/download/{final_filename}"
                     
                     return render(request, "converter/bitrate_result.html", {
                         "original_filename": audio_file.name,
