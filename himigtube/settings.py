@@ -14,6 +14,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'u9-nhe%w41$#iqc&a&sv%xtunspr_+tk&l36gqnh1mckf638r0'
 DEBUG = True
 ALLOWED_HOSTS = ['himigtube.onrender.com', 'localhost', '127.0.0.1', '192.168.0.252']
+# Allow YouTube embedded player to receive the site origin (prevents YouTube Error 153)
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 # ✅ Installed apps
 INSTALLED_APPS = [

@@ -3,16 +3,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>{% block title %}HimigTube{% endblock %}</title>
+  <title>{% block title %}HimigTube — 1st Anniversary · Christmas Edition 2026 (v2.0.3){% endblock %}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071426">
   {% load static %}
-  <link rel="stylesheet" href="{% static 'converter/css/styles.css' %}">
-  <link rel="stylesheet" href="{% static 'converter/css/process.css' %}">
+  <link rel="stylesheet" href="{% static 'converter/css/christmas-theme.css' %}?v=2.0.3-xmas4">
+  <link rel="stylesheet" href="{% static 'converter/css/styles.css' %}?v=2.0.3-xmas4">
+  <link rel="stylesheet" href="{% static 'converter/css/process.css' %}?v=2.0.3-xmas4">
   <link rel="icon" href="{% static 'converter/logo/logo.png' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
-  <main>
+  <!-- Decorative Winter Night Backdrop -->
+  <div class="winter-scene" aria-hidden="true">
+    <div class="winter-aurora winter-aurora-1"></div>
+    <div class="winter-aurora winter-aurora-2"></div>
+    <div class="winter-stars"></div>
+  </div>
+
+  <main class="result-page-main">
     {% block content %}{% endblock %}
   </main>
 </body>

@@ -13,6 +13,7 @@ urlpatterns = [
     path('process/', views.process, name='process'),
     path('video-upload/', views.video_upload, name='video_upload'),
     path('api/search-suggestions/', views.search_suggestions, name='search_suggestions'),
+    path('api/christmas-fyp/', views.christmas_fyp_api, name='christmas_fyp'),
     path('music-to-video/', views.music_to_video, name='music_to_video'),
     path('music-video-download/<str:video_id>/', views.music_video_download, name='music_video_download'),
     path('bitrate-changer/', views.bitrate_changer, name='bitrate_changer'),

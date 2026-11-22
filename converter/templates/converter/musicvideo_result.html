@@ -1,22 +1,49 @@
 {% extends "converter/base.html" %}
-
 {% load static %}
 
-{% block title %}Music Video Found - HimigTube{% endblock %}
+{% block title %}Music Video Found - HimigTube Christmas 2026{% endblock %}
 
 {% block content %}
-<div class="result-container animate-fade">
-    <h2>🎬 Official Music Video Found!</h2>
+<div class="result-container">
+    <div class="result-snow-cap" aria-hidden="true">
+      <svg viewBox="0 0 640 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mvSnowGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="72%" stop-color="#e0f2fe"/>
+            <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.9"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#mvSnowGrad)"
+          d="M0,0 L640,0 L640,10 C612,20 584,22 556,14 C528,6 498,22 466,16 C434,10 404,24 372,16 C340,8 308,24 276,16 C244,8 212,23 180,15 C148,7 116,22 84,15 C54,8 26,20 0,11 Z"/>
+      </svg>
+    </div>
+    <div class="result-lights" aria-hidden="true">
+      <span class="r-bulb rb-red"></span>
+      <span class="r-bulb rb-gold"></span>
+      <span class="r-bulb rb-green"></span>
+      <span class="r-bulb rb-ice"></span>
+      <span class="r-bulb rb-red"></span>
+      <span class="r-bulb rb-gold"></span>
+      <span class="r-bulb rb-green"></span>
+    </div>
+
+    <span class="result-edition-pill">🎂 1st Anniversary · Christmas 2026 · v2.0.3</span>
+    <h2 class="result-song-title">🎬 Official Music Video Finder</h2>
 
     {% if thumbnail %}
-    <img src="{{ thumbnail }}" alt="Video Thumbnail" class="result-thumb" />
+    <div class="result-thumb-frame">
+      <img src="{{ thumbnail }}" alt="Video Thumbnail" class="result-thumb" />
+    </div>
     {% endif %}
 
     <!-- 🔁 Searching progress -->
     <div class="loading-section" id="loadingSection">
         <p class="loading-message" id="loadingMessage">🔍 Searching for official music video...</p>
-        <div class="progress-bar">
-            <div class="progress-fill" id="progressFill"></div>
+        <div class="result-progress-stage">
+          <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+          </div>
         </div>
     </div>
 
@@ -26,9 +53,10 @@
         <div class="result-header">
             <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="result-logo">
             <h1 class="result-title">HimigTube</h1>
-            <p class="result-subtitle">Music to Video Converter 🎬</p>
+            <p class="result-subtitle">Music to Video Converter · Christmas Edition 2026 🎬</p>
         </div>
 
+        {% if detected_title or detected_artist or detected_duration %}
         <!-- 🎵 Audio Analysis -->
         <div class="analysis-section">
             <h3>📋 Audio Analysis</h3>
@@ -42,6 +70,7 @@
             <p><strong>Duration:</strong> {{ detected_duration }}</p>
             {% endif %}
         </div>
+        {% endif %}
 
         {% if success %}
         <!-- 📹 Video info -->
@@ -58,8 +87,10 @@
             {% endif %}
         </div>
 
-        <p class="success-text">✅ Ready to download the official music video!</p>
-        <a href="{{ download_url }}" class="download-btn" download>⬇️ Download Video</a>
+        <p class="success-text">🎁 Ready to open or download the official music video!</p>
+        <div>
+            <a href="{{ download_url }}" class="download-btn" download>⬇️ Download Video</a>
+        </div>
 
         <div class="video-quality-options">
             <p>Select Quality:</p>
@@ -71,7 +102,7 @@
         {% else %}
         <!-- ❌ No video found -->
         <div class="error-section">
-            <p class="error-text">😔 {{ error|default:"No official video found for this song." }}</p>
+            <p class="error-text">❄️ {{ error|default:"No official video found for this song." }}</p>
         </div>
         {% endif %}
 
@@ -80,7 +111,6 @@
         </div>
     </div>
 
-    <!-- 🔧 JS -->
     <script>
         let progress = 0;
         const fill    = document.getElementById("progressFill");
@@ -90,20 +120,20 @@
 
         const searchMessages = [
             "🔍 Analyzing audio metadata...",
-            "🎵 Searching YouTube for official video...",
-            "🎬 Found matching music video!",
+            "🎄 Searching YouTube for the official music video...",
+            "🎬 Matching holiday & studio video streams...",
             "✅ Verifying official source...",
-            "📹 Preparing download link..."
+            "📹 Preparing your video link..."
         ];
 
         let msgIdx = 0;
         const msgTimer = setInterval(() => {
             msg.textContent = searchMessages[msgIdx % searchMessages.length];
             msgIdx++;
-        }, 1500);
+        }, 1400);
 
         const progressTimer = setInterval(() => {
-            progress += Math.random() * 15;
+            progress += Math.random() * 18;
             fill.style.width = Math.min(progress, 100) + "%";
 
             if (progress >= 100) {
@@ -112,7 +142,7 @@
                 loading.style.display = "none";
                 area.classList.remove("hidden");
             }
-        }, 350);
+        }, 320);
     </script>
 </div>
 {% endblock %}

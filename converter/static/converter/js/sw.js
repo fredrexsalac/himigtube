@@ -1,7 +1,8 @@
-// 🔧 HimigTube Service Worker — Summer Edition 2026
-const CACHE_NAME = 'himigtube-summer-v2.0';
+// ❄️ HimigTube Service Worker — 1st Anniversary · Christmas Edition 2026 (v2.0.3)
+const CACHE_NAME = 'himigtube-christmas-v2.0.3-r4';
 const urlsToCache = [
-  '/home/',                                        // correct entry point
+  '/home/',
+  '/static/converter/css/christmas-theme.css',
   '/static/converter/css/styles.css',
   '/static/converter/css/process.css',
   '/static/converter/css/loading-screen.css',
@@ -12,134 +13,90 @@ const urlsToCache = [
   '/static/converter/manifest.json'
 ];
 
-// Install event - cache resources
 self.addEventListener('install', (event) => {
-  console.log('🔧 Service Worker installing...');
-  
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('📦 Caching HimigTube resources');
-        return cache.addAll(urlsToCache);
-      })
-      .then(() => {
-        console.log('✅ HimigTube cached successfully');
-        return self.skipWaiting();
-      })
+      .then((cache) => cache.addAll(urlsToCache))
+      .then(() => self.skipWaiting())
   );
 });
 
-// Activate event - clean up old caches
+// Clean up all outdated caches immediately
 self.addEventListener('activate', (event) => {
-  console.log('🚀 Service Worker activating...');
-  
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            console.log('🗑️ Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
+    caches.keys().then((cacheNames) =>
+      Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+// Network-first for HTML, CSS, and JS so UI updates always appear immediately;
+// cache-first only for heavy static images/icons.
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) return;
+
+  // Never cache dynamic API or download endpoints
+  if (requestUrl.pathname.startsWith('/api/') || requestUrl.pathname.startsWith('/download/')) {
+    return;
+  }
+
+  const isFreshAsset =
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document' ||
+    event.request.destination === 'style' ||
+    event.request.destination === 'script' ||
+    requestUrl.pathname.endsWith('.css') ||
+    requestUrl.pathname.endsWith('.js');
+
+  if (isFreshAsset) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic' && !requestUrl.search) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
+          return response;
         })
-      );
-    }).then(() => {
-      console.log('✅ Service Worker activated');
-      return self.clients.claim();
+        .catch(() =>
+          caches.match(event.request).then((cached) => {
+            if (cached) return cached;
+            if (event.request.destination === 'document') {
+              return caches.match('/home/') || new Response(
+                '<h1>❄️ Offline</h1><p>HimigTube needs an internet connection to search for music.</p>',
+                { headers: { 'Content-Type': 'text/html' } }
+              );
+            }
+          })
+        )
+    );
+    return;
+  }
+
+  // Cache-first for logos/icons/images
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
+        if (!response || response.status !== 200 || response.type !== 'basic') {
+          return response;
+        }
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        return response;
+      });
     })
   );
 });
 
-// Fetch event - serve from cache, fallback to network
-self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
-  if (event.request.method !== 'GET') {
-    return;
-  }
-  
-  // Skip external requests (YouTube API, etc.)
-  if (!event.request.url.startsWith(self.location.origin)) {
-    return;
-  }
-  
-  event.respondWith(
-    caches.match(event.request)
-      .then((response) => {
-        // Return cached version if available
-        if (response) {
-          console.log('📦 Serving from cache:', event.request.url);
-          return response;
-        }
-        
-        // Otherwise fetch from network
-        console.log('🌐 Fetching from network:', event.request.url);
-        return fetch(event.request).then((response) => {
-          // Don't cache if not a valid response
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
-          }
-          
-          // Clone the response
-          const responseToCache = response.clone();
-          
-          // Add to cache for future use
-          caches.open(CACHE_NAME)
-            .then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          
-          return response;
-        });
-      })
-      .catch(() => {
-        // If both cache and network fail, show offline page
-        if (event.request.destination === 'document') {
-          return caches.match('/').then((response) => {
-            return response || new Response(
-              '<h1>🔌 Offline</h1><p>HimigTube needs internet connection to search for music.</p>',
-              { headers: { 'Content-Type': 'text/html' } }
-            );
-          });
-        }
-      })
-  );
-});
-
-// Handle background sync for offline actions
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'background-sync') {
-    console.log('🔄 Background sync triggered');
-    // Handle any queued actions when connection is restored
-  }
-});
-
-// Handle push notifications (future feature)
-self.addEventListener('push', (event) => {
-  if (event.data) {
-    const data = event.data.json();
-    const options = {
-      body: data.body,
-      icon: '/static/converter/logo/logo.png',
-      badge: '/static/converter/logo/logo.png',
-      vibrate: [100, 50, 100],
-      data: {
-        dateOfArrival: Date.now(),
-        primaryKey: 1
-      }
-    };
-    
-    event.waitUntil(
-      self.registration.showNotification(data.title, options)
-    );
-  }
-});
-
-// Handle notification clicks
 self.addEventListener('notificationclick', (event) => {
-  console.log('🔔 Notification clicked');
   event.notification.close();
-  
-  event.waitUntil(
-    clients.openWindow('/')
-  );
+  event.waitUntil(clients.openWindow('/home/'));
 });

@@ -2,27 +2,50 @@
 {% load static %}
 
 {% block title %}
-  {% if success %}Download Ready{% else %}Conversion Failed{% endif %} - HimigTube
+  {% if success %}Download Ready{% else %}Conversion Failed{% endif %} - HimigTube Christmas 2026
 {% endblock %}
 
 {% block content %}
-<div class="result-container animate-fade">
+<div class="result-container">
+  <!-- Decorative Snow Mantle & Fairy Lights -->
+  <div class="result-snow-cap" aria-hidden="true">
+    <svg viewBox="0 0 640 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="resSnowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="72%" stop-color="#e0f2fe"/>
+          <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.9"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#resSnowGrad)"
+        d="M0,0 L640,0 L640,10 C612,20 584,22 556,14 C528,6 498,22 466,16 C434,10 404,24 372,16 C340,8 308,24 276,16 C244,8 212,23 180,15 C148,7 116,22 84,15 C54,8 26,20 0,11 Z"/>
+    </svg>
+  </div>
+  <div class="result-lights" aria-hidden="true">
+    <span class="r-bulb rb-red"></span>
+    <span class="r-bulb rb-gold"></span>
+    <span class="r-bulb rb-green"></span>
+    <span class="r-bulb rb-ice"></span>
+    <span class="r-bulb rb-red"></span>
+    <span class="r-bulb rb-gold"></span>
+    <span class="r-bulb rb-green"></span>
+  </div>
 
   {% if not success or error %}
   <!-- ❌ ERROR STATE -->
   <div class="error-state">
-    <div class="error-icon">😔</div>
+    <div class="error-icon">❄️</div>
     <h2 class="error-heading">Something went wrong</h2>
     <p class="error-text">{{ error|default:"An unexpected error occurred. Please try again." }}</p>
-    <a href="{% url 'converter:home' %}" class="download-btn" style="text-decoration:none;">
+    <a href="{% url 'converter:home' %}" class="download-btn">
       ⬅️ Bumalik sa Home
     </a>
   </div>
 
   {% else %}
   <!-- ✅ SUCCESS STATE -->
+  <span class="result-edition-pill">🎂 1st Anniversary · Christmas 2026 · v2.0.3</span>
 
-  <!-- Song title header -->
   {% if title %}
   <h2 class="result-song-title">
     {% if is_video_conversion %}🎬{% else %}🎵{% endif %}
@@ -31,7 +54,9 @@
   {% endif %}
 
   {% if thumbnail %}
-    <img src="{{ thumbnail }}" alt="Thumbnail" class="result-thumb" />
+    <div class="result-thumb-frame">
+      <img src="{{ thumbnail }}" alt="Thumbnail" class="result-thumb" />
+    </div>
   {% endif %}
 
   <!-- 🐱 Meme while progress runs -->
@@ -46,11 +71,13 @@
     <script async src="https://tenor.com/embed.js"></script>
   </div>
 
-  <!-- 🔁 Progress -->
+  <!-- 🎄 Snow-topped Progress -->
   <div class="loading-section" id="loadingSection">
-    <p class="loading-message" id="loadingMessage">⏳ Sandali lang ha… kinoconvert pa.</p>
-    <div class="progress-bar">
-      <div class="progress-fill" id="progressFill"></div>
+    <p class="loading-message" id="loadingMessage">🎄 Sandali lang ha… binabalot na ang MP3 mo.</p>
+    <div class="result-progress-stage">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
     </div>
   </div>
 
@@ -62,18 +89,20 @@
       <h1 class="result-title">HimigTube</h1>
       <p class="result-subtitle">
         {% if is_video_conversion %}
-          Video to MP3 Converter 🎬
+          Video to MP3 Converter · Christmas Edition 2026 🎬
         {% else %}
-          Pinoy YouTube to MP3 Converter 🇵🇭
+          Pinoy YouTube to MP3 Converter · Christmas Edition 2026 🇵🇭
         {% endif %}
       </p>
     </div>
 
-    <p class="success-text">✅ Handa na ang iyong MP3!</p>
+    <p class="success-text">🎁 Handa na ang iyong Christmas MP3!</p>
 
-    <a href="{{ download_url }}" class="download-btn" download>
-      ⬇️ I-download ang MP3
-    </a>
+    <div>
+      <a href="{{ download_url }}" class="download-btn" download>
+        ⬇️ I-download ang MP3
+      </a>
+    </div>
 
     <div class="back-home">
       <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
@@ -89,24 +118,21 @@
     const meme    = document.getElementById("memeContainer");
 
     const hugotLines = [
-      "💬 Iniintindi ka pa rin niya kahit hindi mo na siya kinakausap...",
-      "🔧 Hinahanap ang tamang bitrate… parang hanap mo sa taong totoo sa'yo.",
-      "🎶 Naghihintay ng pag-ibig... este, ng MP3 mo.",
-      "🌀 Sinasala ang ingay — tulad ng mga red flag sa relasyon.",
-      "⏳ Parang love life mo, medyo matagal… pero darating din.",
-      "🎧 Tinitimpla ang quality — para hindi ka na mag-settle sa less than 320kbps.",
-      "📀 Niluluto pa… parang adobo ng feelings.",
-      "🔄 Reprocessing... kasi minsan kailangan mo rin ng second chance.",
-      "💔 Nag-buffer ka rin ba nung iniwan ka niya?",
-      "🎚️ I-adjust natin… baka masyadong mahina ang pagmamahal.",
-      "📼 Minsan, kailangan mo lang i-rewind para ma-realize ang lahat."
+      "🎄 Malapit na ang Pasko 2026 — pati ang MP3 mo malapit na ring matapos!",
+      "❄️ Tinitimpla ang quality para hindi malamig ang tugtugan ngayong gabi.",
+      "🎁 Binabalot na nang malinis ang kanta mo — parang regalo sa Monito-Monita.",
+      "🔔 Naririnig mo na ba ang Christmas bells? Konting hintay na lang!",
+      "🌀 Sinasala ang ingay — tulad ng mga red flag bago mag-New Year.",
+      "🎧 Tinitiyak na crystal-clear ang audio para swak sa Noche Buena playlist.",
+      "⭐ Pinapakinang ang MP3 mo parang parol sa bintana.",
+      "📼 Minsan kailangan lang maghintay nang konti para sa pinakamagandang kanta."
     ];
 
     let idx = 0;
     const msgTimer = setInterval(() => {
       msg.textContent = hugotLines[idx % hugotLines.length];
       idx++;
-    }, 2500);
+    }, 2200);
 
     const progressTimer = setInterval(() => {
       progress += Math.random() * 20;
@@ -119,13 +145,12 @@
         if (meme) meme.style.display = "none";
         area.classList.remove("hidden");
 
-        // Auto-download after 1 second
         setTimeout(() => {
           const dlBtn = document.querySelector(".download-btn");
           if (dlBtn) dlBtn.click();
-        }, 1000);
+        }, 900);
       }
-    }, 400);
+    }, 360);
   </script>
 
   {% endif %}

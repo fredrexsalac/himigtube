@@ -1,24 +1,24 @@
-# 🎄 HimigTube v1.53 — Christmas Edition (Django + yt-dlp + FFmpeg)
+# 🎂🎄 HimigTube v2.0.3 — 1st Anniversary · Christmas Edition 2026 (Django + yt-dlp + FFmpeg)
 
-HimigTube is a Filipino-built music toolkit that wraps four conversion utilities inside a holiday-themed UI with hugot copy, glowing gradients, and PWA polish. Version **1.53 “Christmas Edition”** introduces deeper media workflows, smart-search UX, and updated privacy practices aligned with the Philippine Data Privacy Act (R.A. 10173).
+HimigTube is a Filipino-built music toolkit that wraps four conversion utilities inside a festive winter-night holiday UI with hugot copy, snowfall ambience, and PWA polish. Version **2.0.3 “1st Anniversary · Christmas Edition 2026”** celebrates HimigTube's first year with an animated Christmas cake & appreciation letter popup, snow-capped buttons, a snow-packed loading bar, and refreshed Pinoy Pasko & Global Holiday playlists aligned with the Philippine Data Privacy Act (R.A. 10173).
 
-> 📅 Release snapshot: **December 20, 2025**  
+> 📅 Release snapshot: **November 2026 (Christmas Edition 2026 · v2.0.3)**  
 > 🧑‍💻 Maintainer: **Fred Rex Salac (Computer Science Student)**  
 > 🌐 Live preview: `https://himigtube.onrender.com` (Render free tier)  
-> 🧱 Stack: Django 5.2 · Python 3.11 · yt-dlp · FFmpeg · Mutagen · RapidAPI
+> 🧱 Stack: Django 5.2 · Python 3.11+ · yt-dlp · FFmpeg · Mutagen · RapidAPI
 
 ---
 
-## 🆕 What’s refreshed in v1.53
+## 🆕 What’s refreshed in v2.0.3 (Christmas Edition 2026)
 
 | Theme | Highlights |
 | --- | --- |
+| **Snow-Packed Loading Screen** | Deep winter twilight sky, aurora borealis ribbons, canvas snowfall, festive fairy lights, and a Christmas candy-cane loading bar topped with a sculpted pack of snow, icicles, holly cluster, and gliding snowflake tracker. |
+| **Christmas 2026 Homepage** | Cozy winter-night theme with twinkling fairy-light hero garland, ambient snowfall, snowy dividers, frosted snow-glass cards, and curated **Pinoy Pasko & Global Christmas 2026** discovery rails. |
+| **Stabilized UI & Bug Fixes** | Rebuilt CSS without duplicate rules or broken media-query braces, aligned equal-height song cards, fixed apostrophe breaking in convert buttons, added drag-and-drop to all 3 upload tools, and prevented loading-spinner lockups on empty form submits or browser Back navigation. |
 | **Multi-Feature Hub** | • YouTube → MP3 smart search<br>• Direct Video → MP3 upload<br>• 🎬 Music-to-Video (metadata-driven)<br>• 🎚 Bitrate Changer with FLAC option |
-| **Smart Search Glow-Up** | Suggestion dropdowns, animated result cards, recommended sections (Pinoy + Global Christmas crates), hover previews with 3‑second YouTube WebP snippets. |
-| **UI / UX** | Snow-inspired gradients, festive cards, responsive nav tabs, meme/hugot loading copy, progress meters, shimmering CTA buttons, Taglish microcopy. |
-| **PWA & Offline** | Install prompts, masked icons, cache-busted service worker (`sw.js`), offline shell for styles/scripts/logo, safe cookie banner. |
-| **Data Privacy** | README + in-app modals now reference R.A. 10173, cookie consent, minimal log retention, contact & takedown policies. |
-| **New Dependencies** | `mutagen` for audio metadata extraction, `yt-dlp` upgrade, `ffmpeg-python` for programmatic conversion helpers. |
+| **PWA & Offline (v2.0.3)** | Updated manifest metadata, cache-busted service worker (`himigtube-christmas-v2.0.3`) with network-first HTML routing and cache-first static assets. |
+| **Data Privacy** | README + in-app modals reference R.A. 10173, cookie consent, minimal log retention, contact & takedown policies. |
 
 ---
 
