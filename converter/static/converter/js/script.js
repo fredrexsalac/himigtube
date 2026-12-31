@@ -207,6 +207,10 @@
                 const targetId = opener.getAttribute('data-open-modal');
                 const modal = qs('#' + targetId);
                 if (modal) {
+                    qsa('.ny-modal-backdrop.is-open').forEach(function (m) {
+                        m.classList.remove('is-open');
+                        m.hidden = true;
+                    });
                     modal.hidden = false;
                     modal.classList.add('is-open');
                     document.body.style.overflow = 'hidden';

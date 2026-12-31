@@ -321,6 +321,10 @@
         <p class="ny-modal-text">
             <strong>What's New in v{{ APP_VERSION }}:</strong> Redesigned Midnight Navy &amp; Champagne Gold UI, lightweight Canvas fireworks, improved error resilience, and faster mobile navigation.
         </p>
+        <div class="modal-switcher">
+            <button type="button" class="btn-ghost" data-open-modal="privacyModal">Privacy Policy</button>
+            <button type="button" class="btn-ghost" data-open-modal="termsModal">Terms of Service</button>
+        </div>
     </div>
 </div>
 
@@ -328,12 +332,16 @@
 <div class="ny-modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
     <div class="ny-modal-card">
         <div class="ny-modal-head">
-            <h2 id="privacyTitle">Privacy Notice</h2>
-            <button type="button" class="ny-modal-close" data-close-modal="privacyModal" aria-label="Close Privacy dialog">&times;</button>
+            <h2 id="privacyTitle">Privacy Policy</h2>
+            <button type="button" class="ny-modal-close" data-close-modal="privacyModal" aria-label="Close Privacy Policy dialog">&times;</button>
         </div>
         <p class="ny-modal-text">
             HimigTube processes conversions transiently and stores only minimal browser preferences (such as whether you dismissed the New Year 2027 greeting or PWA banner) locally on your device.
         </p>
+        <div class="modal-switcher">
+            <button type="button" class="btn-ghost" data-open-modal="aboutModal">About HimigTube</button>
+            <button type="button" class="btn-ghost" data-open-modal="termsModal">Terms of Service</button>
+        </div>
     </div>
 </div>
 
@@ -341,12 +349,16 @@
 <div class="ny-modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle" hidden>
     <div class="ny-modal-card">
         <div class="ny-modal-head">
-            <h2 id="termsTitle">Terms of Use</h2>
-            <button type="button" class="ny-modal-close" data-close-modal="termsModal" aria-label="Close Terms dialog">&times;</button>
+            <h2 id="termsTitle">Terms of Service</h2>
+            <button type="button" class="ny-modal-close" data-close-modal="termsModal" aria-label="Close Terms of Service dialog">&times;</button>
         </div>
         <p class="ny-modal-text">
             Please respect copyright owners and use HimigTube responsibly for personal, educational, or licensed audio workflows.
         </p>
+        <div class="modal-switcher">
+            <button type="button" class="btn-ghost" data-open-modal="aboutModal">About HimigTube</button>
+            <button type="button" class="btn-ghost" data-open-modal="privacyModal">Privacy Policy</button>
+        </div>
     </div>
 </div>
 
