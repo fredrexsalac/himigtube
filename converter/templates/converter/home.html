@@ -310,54 +310,141 @@
 
 <!-- About Modal -->
 <div class="ny-modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
-    <div class="ny-modal-card">
+    <div class="ny-modal-card ny-modal-rich">
         <div class="ny-modal-head">
-            <h2 id="aboutTitle">About HimigTube {{ APP_EDITION }}</h2>
+            <div>
+                <p class="modal-badge">New Year 2027 Edition &bull; v{{ APP_VERSION }}</p>
+                <h2 id="aboutTitle">About HimigTube</h2>
+            </div>
             <button type="button" class="ny-modal-close" data-close-modal="aboutModal" aria-label="Close About dialog">&times;</button>
         </div>
-        <p class="ny-modal-text">
-            HimigTube is a free music utility built by <strong>Fredrex Salac</strong> to make audio conversion fast, clean, and accessible on desktop and mobile.
+        <p class="modal-lede">
+            <strong>HimigTube</strong> enters <strong>2027 (v{{ APP_VERSION }})</strong> with a fresh Midnight Navy &amp; Champagne Gold studio, celebratory Canvas fireworks, a date-gated New Year greeting, and reliable 4-in-1 media conversion.
         </p>
-        <p class="ny-modal-text">
-            <strong>What's New in v{{ APP_VERSION }}:</strong> Redesigned Midnight Navy &amp; Champagne Gold UI, lightweight Canvas fireworks, improved error resilience, and faster mobile navigation.
-        </p>
+
+        <section class="modal-section">
+            <h3>1. Ano ang HimigTube?</h3>
+            <p>Isang all-in-one &ldquo;search &rarr; convert &rarr; download&rdquo; music hub na gawang Pinoy: crisp Smart Search, dynamic For You 2027 picks, at installable mobile PWA. Kasama ang apat na core tools:</p>
+            <ul>
+                <li><strong>YouTube to MP3</strong> &ndash; Instant search suggestions, track previews, at curated OPM &amp; Global 2027 playlists.</li>
+                <li><strong>Video to MP3</strong> &ndash; Upload local video files (MP4, MOV, MKV, WEBM) straight to clean MP3 audio.</li>
+                <li><strong>Music to Video</strong> &ndash; Combine your audio track and cover artwork to generate an MP4 music video.</li>
+                <li><strong>Bitrate Changer</strong> &ndash; Pumili mula 128 kbps hanggang 320 kbps MP3 studio quality.</li>
+            </ul>
+        </section>
+
+        <section class="modal-section">
+            <h3>2. What's New in v{{ APP_VERSION }} &mdash; New Year 2027 Edition</h3>
+            <ul>
+                <li><strong>Midnight Navy &amp; Gold Identity</strong> &ndash; Refreshed responsive interface across mobile and desktop with accessible contrast and keyboard navigation.</li>
+                <li><strong>Fireworks Loading &amp; Backdrop</strong> &ndash; Lightweight Canvas fireworks with animated equalizer, gold particles, and <code>prefers-reduced-motion</code> support.</li>
+                <li><strong>Date-Gated New Year 2027 Greeting</strong> &ndash; Unlocks at 12:00 A.M. PHT on January 1, 2027 and remembers dismissal per browser.</li>
+                <li><strong>Hardened Backend &amp; SEO</strong> &ndash; Preserved Google verification, sitemap, robots.txt, and added 42 automated regression tests.</li>
+            </ul>
+        </section>
+
+        <section class="modal-section">
+            <h3>Disclaimer</h3>
+            <p>HimigTube is intended for <strong>personal use only</strong>. Please support and respect original artists and creators.</p>
+            <blockquote class="tagalog-quote">&ldquo;Pagod ka na bang maghanap ng YouTube to MP3 na gumagana? HimigTube na ang sagot &mdash; Bagong Taon, bagong tugtugin, isang HimigTube.&rdquo;</blockquote>
+        </section>
+
+        <section class="modal-section">
+            <h3>About the Developer</h3>
+            <p>Founded &amp; developed with love by <strong>Fredrex Salac</strong>, Computer Science student from Biliran Province State University, Philippines.</p>
+        </section>
+
         <div class="modal-switcher">
-            <button type="button" class="btn-ghost" data-open-modal="privacyModal">Privacy Policy</button>
             <button type="button" class="btn-ghost" data-open-modal="termsModal">Terms of Service</button>
+            <button type="button" class="btn-ghost" data-open-modal="privacyModal">Privacy Policy</button>
         </div>
     </div>
 </div>
 
 <!-- Privacy Modal -->
 <div class="ny-modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
-    <div class="ny-modal-card">
+    <div class="ny-modal-card ny-modal-rich">
         <div class="ny-modal-head">
-            <h2 id="privacyTitle">Privacy Policy</h2>
+            <div>
+                <p class="modal-badge">Your Data Matters</p>
+                <h2 id="privacyTitle">Privacy Policy</h2>
+            </div>
             <button type="button" class="ny-modal-close" data-close-modal="privacyModal" aria-label="Close Privacy Policy dialog">&times;</button>
         </div>
-        <p class="ny-modal-text">
-            HimigTube processes conversions transiently and stores only minimal browser preferences (such as whether you dismissed the New Year 2027 greeting or PWA banner) locally on your device.
-        </p>
+        <section class="modal-section">
+            <h3>What We Store</h3>
+            <ul>
+                <li>Minimal session usage data: recent search terms for personalized music recommendations processed in good faith per R.A. 10173 (Philippine Data Privacy Act).</li>
+                <li>Optional local storage: New Year 2027 greeting dismissal and PWA install prompt state.</li>
+                <li>Uploaded files: temporary server storage while FFmpeg conversion runs.</li>
+            </ul>
+        </section>
+        <section class="modal-section">
+            <h3>PWA &amp; Caching Behavior</h3>
+            <ul>
+                <li>Service worker (<code>sw.js</code>) caches static stylesheets, scripts, and logo for faster loading.</li>
+                <li>When a new release like v{{ APP_VERSION }} ships, the cache updates automatically so your UI stays fresh.</li>
+            </ul>
+        </section>
+        <section class="modal-section">
+            <h3>Your Controls &amp; Security</h3>
+            <ul>
+                <li>Clear cookies/site data anytime to reset consent and session preferences.</li>
+                <li>Walang third-party ad trackers or selling of personal data.</li>
+                <li>Contact <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a> for privacy inquiries or deletion requests.</li>
+            </ul>
+        </section>
         <div class="modal-switcher">
-            <button type="button" class="btn-ghost" data-open-modal="aboutModal">About HimigTube</button>
-            <button type="button" class="btn-ghost" data-open-modal="termsModal">Terms of Service</button>
+            <button type="button" class="btn-ghost" data-open-modal="termsModal">View Terms of Service</button>
+            <button type="button" class="btn-ghost" data-open-modal="aboutModal">Back to About</button>
         </div>
     </div>
 </div>
 
 <!-- Terms Modal -->
 <div class="ny-modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle" hidden>
-    <div class="ny-modal-card">
+    <div class="ny-modal-card ny-modal-rich">
         <div class="ny-modal-head">
-            <h2 id="termsTitle">Terms of Service</h2>
+            <div>
+                <p class="modal-badge">House Rules</p>
+                <h2 id="termsTitle">Terms of Service</h2>
+            </div>
             <button type="button" class="ny-modal-close" data-close-modal="termsModal" aria-label="Close Terms of Service dialog">&times;</button>
         </div>
-        <p class="ny-modal-text">
-            Please respect copyright owners and use HimigTube responsibly for personal, educational, or licensed audio workflows.
-        </p>
+        <section class="modal-section">
+            <h3>Definition &amp; Scope</h3>
+            <ul>
+                <li>HimigTube is a <strong>personal-use converter</strong> aligned with R.A. 10173 (Philippine Data Privacy Act) principles.</li>
+                <li>&ldquo;As-is&rdquo; ang serbisyo; walang warranty, uptime guarantee, o commercial license.</li>
+                <li>Lahat ng output ay galing sa public YouTube links o files na ikaw mismo ang nag-input.</li>
+            </ul>
+        </section>
+        <section class="modal-section">
+            <h3>Using HimigTube</h3>
+            <ul>
+                <li>Sumunod sa YouTube ToS at copyright ng bawat artist.</li>
+                <li>Ikaw ang responsable sa pag-upload o pag-download gamit ang Smart Search, Video Upload, Music-to-Video, at Bitrate Changer.</li>
+                <li>Supportahan ang opisyal na streaming at releases ng mga paborito mong OPM at international artists.</li>
+            </ul>
+        </section>
+        <section class="modal-section">
+            <h3>Responsible Use</h3>
+            <ul>
+                <li>Walang resale, rehosting, bundling, o pagbebenta ng downloads.</li>
+                <li>Iwasan ang infringing/explicit content na labag sa lokal na batas o komunidad.</li>
+                <li>Service may throttle abusive traffic, scraper bots, o automated bulk downloads.</li>
+            </ul>
+        </section>
+        <section class="modal-section">
+            <h3>User Rights &amp; Remedies</h3>
+            <ul>
+                <li>Maaari kang mag-request ng content removal o data deletion via <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
+                <li>Kung may abuse report (copyright or privacy), expect acknowledgement within 48 hours via email.</li>
+            </ul>
+        </section>
         <div class="modal-switcher">
-            <button type="button" class="btn-ghost" data-open-modal="aboutModal">About HimigTube</button>
-            <button type="button" class="btn-ghost" data-open-modal="privacyModal">Privacy Policy</button>
+            <button type="button" class="btn-ghost" data-open-modal="privacyModal">Go to Privacy Policy</button>
+            <button type="button" class="btn-ghost" data-open-modal="aboutModal">Back to About</button>
         </div>
     </div>
 </div>
