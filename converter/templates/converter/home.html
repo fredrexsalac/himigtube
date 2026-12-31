@@ -379,32 +379,49 @@
     <div class="ny-modal-card ny-modal-rich">
         <div class="ny-modal-head">
             <div>
-                <p class="modal-badge">Your Data Matters</p>
+                <p class="modal-badge">R.A. 10173 &bull; NPC Transparency Compliance</p>
                 <h2 id="privacyTitle">Privacy Policy</h2>
             </div>
             <button type="button" class="ny-modal-close" data-close-modal="privacyModal" aria-label="Close Privacy Policy dialog">&times;</button>
         </div>
+        <p class="modal-lede">
+            In compliance with <strong>Republic Act No. 10173 (Philippine Data Privacy Act of 2012)</strong> and <strong>National Privacy Commission (NPC)</strong> transparency standards, this notice explains how HimigTube processes data.
+        </p>
         <section class="modal-section">
-            <h3>What We Store</h3>
+            <h3>1. Personal Information Controller &amp; Contact</h3>
             <ul>
-                <li>Minimal session usage data: recent search terms for personalized music recommendations processed in good faith per R.A. 10173 (Philippine Data Privacy Act).</li>
-                <li>Optional local storage: New Year 2027 greeting dismissal and PWA install prompt state.</li>
-                <li>Uploaded files: temporary server storage while FFmpeg conversion runs.</li>
+                <li><strong>Controller:</strong> HimigTube (Founder &amp; Lead Developer: <strong>Fredrex Salac</strong>, Biliran, Philippines).</li>
+                <li><strong>Privacy Inquiries &amp; Requests:</strong> <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
             </ul>
         </section>
         <section class="modal-section">
-            <h3>PWA &amp; Caching Behavior</h3>
+            <h3>2. Scope, Purpose &amp; Method of Processing</h3>
             <ul>
-                <li>Service worker (<code>sw.js</code>) caches static stylesheets, scripts, and logo for faster loading.</li>
-                <li>When a new release like v{{ APP_VERSION }} ships, the cache updates automatically so your UI stays fresh.</li>
+                <li><strong>Session Search History:</strong> Minimal recent search terms are stored in your Django session solely to personalize music recommendations and FYP 2027 picks.</li>
+                <li><strong>Local Browser Storage:</strong> Stores only functional preferences (whether you dismissed the New Year 2027 greeting or PWA install banner).</li>
+                <li><strong>Uploaded &amp; Converted Media:</strong> Processed transiently on the server via FFmpeg exclusively to fulfill your conversion request.</li>
+                <li><strong>No Automated Profiling or Ad Tracking:</strong> HimigTube does not sell personal data, run third-party ad trackers, or use automated decision-making.</li>
             </ul>
         </section>
         <section class="modal-section">
-            <h3>Your Controls &amp; Security</h3>
+            <h3>3. Recipients &amp; Retention Period</h3>
             <ul>
-                <li>Clear cookies/site data anytime to reset consent and session preferences.</li>
-                <li>Walang third-party ad trackers or selling of personal data.</li>
-                <li>Contact <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a> for privacy inquiries or deletion requests.</li>
+                <li><strong>Service Providers:</strong> Search queries and video IDs are routed through YouTube metadata/conversion APIs and hosted on Render solely to execute your request.</li>
+                <li><strong>Retention:</strong> Temporary media files are purged after conversion/cleanup; session and local storage data remain only until you clear site data or expire your session.</li>
+            </ul>
+        </section>
+        <section class="modal-section">
+            <h3>4. Your Data Subject Rights (Chapter IV, R.A. 10173)</h3>
+            <ul>
+                <li><strong>Right to be Informed, Access &amp; Portability:</strong> Request confirmation of what data is held and obtain an electronic copy.</li>
+                <li><strong>Right to Rectification, Erasure, Blocking &amp; Object:</strong> Request correction or deletion of data, or withdraw consent by clearing browser data or emailing us.</li>
+                <li><strong>Right to Damages &amp; NPC Complaint:</strong> You may seek redress or file a formal complaint with the <strong>National Privacy Commission (NPC)</strong> if your privacy rights are violated.</li>
+            </ul>
+        </section>
+        <section class="modal-section">
+            <h3>5. PWA &amp; Cache Updates</h3>
+            <ul>
+                <li>Service worker (<code>sw.js</code>) caches static assets only and automatically refreshes on new releases such as v{{ APP_VERSION }}.</li>
             </ul>
         </section>
         <div class="modal-switcher">
@@ -419,40 +436,41 @@
     <div class="ny-modal-card ny-modal-rich">
         <div class="ny-modal-head">
             <div>
-                <p class="modal-badge">House Rules</p>
+                <p class="modal-badge">R.A. 8293 &bull; R.A. 10175 &bull; House Rules</p>
                 <h2 id="termsTitle">Terms of Service</h2>
             </div>
             <button type="button" class="ny-modal-close" data-close-modal="termsModal" aria-label="Close Terms of Service dialog">&times;</button>
         </div>
+        <p class="modal-lede">
+            By using <strong>HimigTube</strong>, you agree to these Terms governed by Philippine law, including <strong>R.A. 8293 (Intellectual Property Code, as amended by R.A. 10372)</strong>, <strong>R.A. 10175 (Cybercrime Prevention Act of 2012)</strong>, and <strong>R.A. 10173</strong>.
+        </p>
         <section class="modal-section">
-            <h3>Definition &amp; Scope</h3>
+            <h3>1. Definition, Scope &amp; As-Is Service</h3>
             <ul>
-                <li>HimigTube is a <strong>personal-use converter</strong> aligned with R.A. 10173 (Philippine Data Privacy Act) principles.</li>
-                <li>&ldquo;As-is&rdquo; ang serbisyo; walang warranty, uptime guarantee, o commercial license.</li>
-                <li>Lahat ng output ay galing sa public YouTube links o files na ikaw mismo ang nag-input.</li>
+                <li>HimigTube is a free <strong>personal and educational utility</strong> provided &ldquo;as-is&rdquo; without uptime warranties or commercial licensing.</li>
+                <li>All conversions are initiated directly by user-submitted links or files; HimigTube does not host a permanent media library.</li>
             </ul>
         </section>
         <section class="modal-section">
-            <h3>Using HimigTube</h3>
+            <h3>2. Intellectual Property &amp; Fair Use (R.A. 8293, Sec. 185)</h3>
             <ul>
-                <li>Sumunod sa YouTube ToS at copyright ng bawat artist.</li>
-                <li>Ikaw ang responsable sa pag-upload o pag-download gamit ang Smart Search, Video Upload, Music-to-Video, at Bitrate Changer.</li>
+                <li>Respect copyright holders, original artists, and platform Terms of Service.</li>
+                <li>Any use of copyrighted material must fall within lawful permissions or statutory <strong>Fair Use (Section 185)</strong> (considering purpose/non-commercial nature, nature of work, amount used, and market effect).</li>
                 <li>Supportahan ang opisyal na streaming at releases ng mga paborito mong OPM at international artists.</li>
             </ul>
         </section>
         <section class="modal-section">
-            <h3>Responsible Use</h3>
+            <h3>3. Prohibited Conduct &amp; Cybercrime Compliance (R.A. 10175)</h3>
             <ul>
-                <li>Walang resale, rehosting, bundling, o pagbebenta ng downloads.</li>
-                <li>Iwasan ang infringing/explicit content na labag sa lokal na batas o komunidad.</li>
-                <li>Service may throttle abusive traffic, scraper bots, o automated bulk downloads.</li>
+                <li><strong>No Commercial Exploitation:</strong> Walang resale, rehosting, bundling, or monetized redistribution of converted files.</li>
+                <li><strong>No Automated Abuse:</strong> Scraping, bot attacks, DDoS, bypassing rate limits, or uploading unlawful/malicious files is strictly prohibited and may be throttled or blocked.</li>
             </ul>
         </section>
         <section class="modal-section">
-            <h3>User Rights &amp; Remedies</h3>
+            <h3>4. Notice, Takedown &amp; User Remedies</h3>
             <ul>
-                <li>Maaari kang mag-request ng content removal o data deletion via <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
-                <li>Kung may abuse report (copyright or privacy), expect acknowledgement within 48 hours via email.</li>
+                <li>Rights holders and users may submit copyright takedown notices (consistent with IPOPHL/DMCA standards) or privacy deletion requests via <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
+                <li>Valid abuse or copyright reports receive acknowledgement within <strong>48 hours</strong>.</li>
             </ul>
         </section>
         <div class="modal-switcher">
