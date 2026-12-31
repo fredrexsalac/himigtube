@@ -1,148 +1,36 @@
 {% extends "converter/base.html" %}
 {% load static %}
 
-{% block title %}Music Video Found - HimigTube Christmas 2026{% endblock %}
+{% block title %}Music to Video Result | HimigTube New Year 2027{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'converter/css/process.css' %}">
+{% endblock %}
 
 {% block content %}
-<div class="result-container">
-    <div class="result-snow-cap" aria-hidden="true">
-      <svg viewBox="0 0 640 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="mvSnowGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="72%" stop-color="#e0f2fe"/>
-            <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.9"/>
-          </linearGradient>
-        </defs>
-        <path fill="url(#mvSnowGrad)"
-          d="M0,0 L640,0 L640,10 C612,20 584,22 556,14 C528,6 498,22 466,16 C434,10 404,24 372,16 C340,8 308,24 276,16 C244,8 212,23 180,15 C148,7 116,22 84,15 C54,8 26,20 0,11 Z"/>
-      </svg>
-    </div>
-    <div class="result-lights" aria-hidden="true">
-      <span class="r-bulb rb-red"></span>
-      <span class="r-bulb rb-gold"></span>
-      <span class="r-bulb rb-green"></span>
-      <span class="r-bulb rb-ice"></span>
-      <span class="r-bulb rb-red"></span>
-      <span class="r-bulb rb-gold"></span>
-      <span class="r-bulb rb-green"></span>
-    </div>
-
-    <span class="result-edition-pill">🎂 1st Anniversary · Christmas 2026 · v2.0.3</span>
-    <h2 class="result-song-title">🎬 Official Music Video Finder</h2>
-
-    {% if thumbnail %}
-    <div class="result-thumb-frame">
-      <img src="{{ thumbnail }}" alt="Video Thumbnail" class="result-thumb" />
-    </div>
-    {% endif %}
-
-    <!-- 🔁 Searching progress -->
-    <div class="loading-section" id="loadingSection">
-        <p class="loading-message" id="loadingMessage">🔍 Searching for official music video...</p>
-        <div class="result-progress-stage">
-          <div class="progress-bar">
-              <div class="progress-fill" id="progressFill"></div>
-          </div>
-        </div>
-    </div>
-
-    <!-- ✅ Full result — shown after progress -->
-    <div class="download-area hidden" id="downloadArea">
-
-        <div class="result-header">
-            <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="result-logo">
-            <h1 class="result-title">HimigTube</h1>
-            <p class="result-subtitle">Music to Video Converter · Christmas Edition 2026 🎬</p>
+<main class="process-page" id="mainContent">
+    <section class="process-card" aria-label="Music to video result">
+        <div class="process-badge">
+            <span>&#127916;</span>
+            <span>Music to Video &bull; {{ APP_EDITION }}</span>
         </div>
 
-        {% if detected_title or detected_artist or detected_duration %}
-        <!-- 🎵 Audio Analysis -->
-        <div class="analysis-section">
-            <h3>📋 Audio Analysis</h3>
-            {% if detected_title %}
-            <p><strong>Detected Song:</strong> {{ detected_title }}</p>
-            {% endif %}
-            {% if detected_artist %}
-            <p><strong>Artist:</strong> {{ detected_artist }}</p>
-            {% endif %}
-            {% if detected_duration %}
-            <p><strong>Duration:</strong> {{ detected_duration }}</p>
-            {% endif %}
-        </div>
-        {% endif %}
-
-        {% if success %}
-        <!-- 📹 Video info -->
-        <div class="video-result">
-            <h3>✅ Official Video Found!</h3>
-            {% if video_title %}
-            <p class="video-title">{{ video_title }}</p>
-            {% endif %}
-            {% if channel_name %}
-            <p class="video-channel">🎤 Channel: {{ channel_name }}</p>
-            {% endif %}
-            {% if video_thumbnail %}
-            <img src="{{ video_thumbnail }}" alt="Video Preview" class="video-preview" />
-            {% endif %}
-        </div>
-
-        <p class="success-text">🎁 Ready to open or download the official music video!</p>
-        <div>
-            <a href="{{ download_url }}" class="download-btn" download>⬇️ Download Video</a>
-        </div>
-
-        <div class="video-quality-options">
-            <p>Select Quality:</p>
-            <a href="{{ download_url_720p }}"  class="quality-btn" download>720p HD</a>
-            <a href="{{ download_url_1080p }}" class="quality-btn" download>1080p Full HD</a>
-            <a href="{{ download_url_4k }}"    class="quality-btn" download>4K Ultra HD</a>
-        </div>
-
+        {% if error %}
+            <h1 class="process-title">Video Render Failed</h1>
+            <div class="process-error-box" role="alert">{{ error }}</div>
         {% else %}
-        <!-- ❌ No video found -->
-        <div class="error-section">
-            <p class="error-text">❄️ {{ error|default:"No official video found for this song." }}</p>
-        </div>
+            <h1 class="process-title">{{ filename|default:"Your Video is Ready!" }}</h1>
+            <p class="process-subtitle">MP4 video generated with your cover image and audio track.</p>
         {% endif %}
 
-        <div class="back-home">
-            <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
+        <div class="process-actions">
+            {% if download_url and not error %}
+                <a href="{{ download_url }}" class="process-download-btn" download>
+                    <span>&#11015;</span>
+                    <span>Download MP4 Video</span>
+                </a>
+            {% endif %}
+            <a href="{% url 'converter:home' %}" class="process-back-btn">&larr; Back to HimigTube</a>
         </div>
-    </div>
-
-    <script>
-        let progress = 0;
-        const fill    = document.getElementById("progressFill");
-        const area    = document.getElementById("downloadArea");
-        const loading = document.getElementById("loadingSection");
-        const msg     = document.getElementById("loadingMessage");
-
-        const searchMessages = [
-            "🔍 Analyzing audio metadata...",
-            "🎄 Searching YouTube for the official music video...",
-            "🎬 Matching holiday & studio video streams...",
-            "✅ Verifying official source...",
-            "📹 Preparing your video link..."
-        ];
-
-        let msgIdx = 0;
-        const msgTimer = setInterval(() => {
-            msg.textContent = searchMessages[msgIdx % searchMessages.length];
-            msgIdx++;
-        }, 1400);
-
-        const progressTimer = setInterval(() => {
-            progress += Math.random() * 18;
-            fill.style.width = Math.min(progress, 100) + "%";
-
-            if (progress >= 100) {
-                clearInterval(progressTimer);
-                clearInterval(msgTimer);
-                loading.style.display = "none";
-                area.classList.remove("hidden");
-            }
-        }, 320);
-    </script>
-</div>
+    </section>
+</main>
 {% endblock %}

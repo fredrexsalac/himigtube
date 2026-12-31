@@ -1,0 +1,119 @@
+name: HimigTube New Year 2027 Scheduled Production Release
+
+on:
+  schedule:
+    # December 31, 2026 at 15:50 UTC == December 31, 2026 at 23:50 Asia/Manila (UTC+8)
+    - cron: '50 15 31 12 *'
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: 'Dry run by default. Type DEPLOY-NEW-YEAR-2027 to trigger the production Render deploy hook.'
+        required: false
+        default: 'DRY-RUN'
+        type: string
+
+concurrency:
+  group: himigtube-new-year-2027-production-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  new-year-2027-release:
+    name: Trigger Render Production Deploy (Jan 1, 2027 00:00 Asia/Manila)
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Manila
+
+    steps:
+      - name: Verify schedule target and manual safety gate
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Current Asia/Manila time: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            CONFIRM_VALUE="${{ github.event.inputs.confirm_deploy }}"
+            if [ "$CONFIRM_VALUE" != "DEPLOY-NEW-YEAR-2027" ]; then
+              echo "mode=dry-run" >> "$GITHUB_OUTPUT"
+              echo "Manual workflow_dispatch running in DRY-RUN mode. Production deploy hook will NOT be called."
+              exit 0
+            fi
+            echo "mode=manual-live" >> "$GITHUB_OUTPUT"
+            echo "Explicit manual confirmation received (DEPLOY-NEW-YEAR-2027)."
+            exit 0
+          fi
+
+          # Scheduled run: enforce exact year/month/day/time window in Asia/Manila
+          NOW_YEAR=$(date '+%Y')
+          NOW_MD=$(date '+%m-%d')
+          if [ "$NOW_YEAR" != "2026" ] && [ "$NOW_YEAR" != "2027" ]; then
+            echo "Skipping scheduled run outside 2026/2027 transition window (year=$NOW_YEAR)."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$NOW_YEAR" = "2026" ] && [ "$NOW_MD" != "12-31" ]; then
+            echo "Skipping scheduled run: not December 31, 2026 in Asia/Manila."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$NOW_YEAR" = "2027" ] && [ "$NOW_MD" != "01-01" ]; then
+            echo "Skipping scheduled run: not January 1, 2027 in Asia/Manila."
+            echo "mode=skip" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "mode=scheduled-live" >> "$GITHUB_OUTPUT"
+
+      - name: Wait until 2027-01-01 00:00:00 Asia/Manila
+        if: steps.gate.outputs.mode == 'scheduled-live'
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET_EPOCH=$(TZ=Asia/Manila date -d "2027-01-01 00:00:00" +%s)
+          while true; do
+            NOW_EPOCH=$(date +%s)
+            REMAINING=$((TARGET_EPOCH - NOW_EPOCH))
+            if [ "$REMAINING" -le 0 ]; then
+              echo "Midnight reached in Asia/Manila: $(date '+%Y-%m-%d %H:%M:%S %Z')"
+              break
+            fi
+            SLEEP_FOR=$REMAINING
+            if [ "$SLEEP_FOR" -gt 30 ]; then
+              SLEEP_FOR=30
+            fi
+            echo "Waiting ${REMAINING}s until 2027-01-01 00:00:00 Asia/Manila..."
+            sleep "$SLEEP_FOR"
+          done
+
+      - name: Validate Render Deploy Hook Secret
+        if: steps.gate.outputs.mode == 'scheduled-live' || steps.gate.outputs.mode == 'manual-live'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${RENDER_DEPLOY_HOOK_URL:-}" ]; then
+            echo "::error::RENDER_DEPLOY_HOOK_URL secret is missing or empty."
+            exit 1
+          fi
+          echo "RENDER_DEPLOY_HOOK_URL secret is configured (value masked)."
+
+      - name: Trigger Render Production Deploy Hook
+        if: steps.gate.outputs.mode == 'scheduled-live' || steps.gate.outputs.mode == 'manual-live'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Triggering Render production deployment at $(date '+%Y-%m-%d %H:%M:%S %Z')..."
+          HTTP_STATUS=$(curl -sS -o /tmp/render_response.txt -w "%{http_code}" -X POST "$RENDER_DEPLOY_HOOK_URL")
+          echo "Render Deploy Hook HTTP status: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" -lt 200 ] || [ "$HTTP_STATUS" -ge 300 ]; then
+            echo "::error::Render deploy hook failed with HTTP $HTTP_STATUS"
+            cat /tmp/render_response.txt || true
+            exit 1
+          fi
+          echo "Render deployment triggered successfully."
+          cat /tmp/render_response.txt || true

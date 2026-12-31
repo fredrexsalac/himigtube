@@ -1,192 +1,36 @@
 {% extends "converter/base.html" %}
 {% load static %}
 
-{% block title %}
-  {% if success %}Bitrate Conversion Complete{% else %}Bitrate Conversion Failed{% endif %} - HimigTube Christmas 2026
+{% block title %}Bitrate Changer Result | HimigTube New Year 2027{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'converter/css/process.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="result-container bitrate-result">
-    <div class="result-snow-cap" aria-hidden="true">
-      <svg viewBox="0 0 640 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="brSnowGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="72%" stop-color="#e0f2fe"/>
-            <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.9"/>
-          </linearGradient>
-        </defs>
-        <path fill="url(#brSnowGrad)"
-          d="M0,0 L640,0 L640,10 C612,20 584,22 556,14 C528,6 498,22 466,16 C434,10 404,24 372,16 C340,8 308,24 276,16 C244,8 212,23 180,15 C148,7 116,22 84,15 C54,8 26,20 0,11 Z"/>
-      </svg>
-    </div>
-    <div class="result-lights" aria-hidden="true">
-      <span class="r-bulb rb-red"></span>
-      <span class="r-bulb rb-gold"></span>
-      <span class="r-bulb rb-green"></span>
-      <span class="r-bulb rb-ice"></span>
-      <span class="r-bulb rb-red"></span>
-      <span class="r-bulb rb-gold"></span>
-      <span class="r-bulb rb-green"></span>
-    </div>
-
-    <span class="result-edition-pill">🎂 1st Anniversary · Christmas 2026 · v2.0.3</span>
-
-    {% if not success or error %}
-    <!-- ❌ ERROR STATE -->
-    <div class="error-state">
-        <div class="error-icon">❄️</div>
-        <h2 class="error-heading">Bitrate Conversion Failed</h2>
-        <p class="error-text">{{ error|default:"Could not convert your audio file. Please try again." }}</p>
-        <a href="{% url 'converter:home' %}" class="download-btn">
-            ⬅️ Bumalik sa Home
-        </a>
-    </div>
-
-    {% else %}
-    <h2 class="result-song-title">🎚️ Audio Quality Enhanced!</h2>
-
-    <!-- 📊 Conversion Details -->
-    <div class="conversion-details">
-        <h3>📋 Conversion Summary</h3>
-        <div class="detail-grid">
-            <div class="detail-item">
-                <span class="detail-label">Original File</span>
-                <span class="detail-value">{{ original_filename }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Original Bitrate</span>
-                <span class="detail-value">{{ original_bitrate }} kbps</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">New Bitrate</span>
-                <span class="detail-value highlight">{{ target_bitrate }} {% if target_bitrate == 'flac' %}(Lossless){% else %}kbps{% endif %}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Original Size</span>
-                <span class="detail-value">{{ original_size }} MB</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">New Size</span>
-                <span class="detail-value">{{ new_size }} MB</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Quality Change</span>
-                <span class="detail-value">
-                    {% if quality_improved %}
-                    ✅ Improved
-                    {% else %}
-                    📉 Compressed
-                    {% endif %}
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <!-- 🔁 Converting -->
-    <div class="loading-section" id="loadingSection">
-        <p class="loading-message" id="loadingMessage">⚙️ Converting audio quality...</p>
-        <div class="result-progress-stage">
-          <div class="progress-bar">
-              <div class="progress-fill" id="progressFill"></div>
-          </div>
-        </div>
-        <p class="progress-percent" id="progressPercent">0%</p>
-    </div>
-
-    <!-- ✅ Conversion Complete -->
-    <div class="download-area hidden" id="downloadArea">
-        <div class="result-header">
-            <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="result-logo">
-            <h1 class="result-title">HimigTube</h1>
-            <p class="result-subtitle">Bitrate Enhancer · Christmas Edition 2026 🎚️</p>
+<main class="process-page" id="mainContent">
+    <section class="process-card" aria-label="Bitrate conversion result">
+        <div class="process-badge">
+            <span>&#127899;</span>
+            <span>Bitrate Changer &bull; {{ APP_EDITION }}</span>
         </div>
 
-        <div class="quality-comparison">
-            <div class="before-after">
-                <div class="comparison-item before">
-                    <h4>📥 Before</h4>
-                    <p>{{ original_bitrate }} kbps</p>
-                    <p>{{ original_size }} MB</p>
-                </div>
-                <div class="arrow">➡️</div>
-                <div class="comparison-item after">
-                    <h4>📤 After</h4>
-                    <p>{{ target_bitrate }} {% if target_bitrate == 'flac' %}FLAC{% else %}kbps{% endif %}</p>
-                    <p>{{ new_size }} MB</p>
-                </div>
-            </div>
-        </div>
+        {% if error %}
+            <h1 class="process-title">Bitrate Conversion Failed</h1>
+            <div class="process-error-box" role="alert">{{ error }}</div>
+        {% else %}
+            <h1 class="process-title">{{ filename|default:"Audio Re-encoded!" }}</h1>
+            <p class="process-subtitle">Target bitrate: {{ bitrate|default:"192k" }}</p>
+        {% endif %}
 
-        <p class="success-text">🎁 Enhanced quality audio is ready!</p>
-        <div>
-            <a href="{{ download_url }}" class="download-btn" download>⬇️ Download Enhanced Audio</a>
-        </div>
-
-        <div class="quality-info">
-            <h4>💡 Quality Info</h4>
-            {% if target_bitrate == '128' %}
-            <p>🔉 Good for casual listening and saving storage space</p>
-            {% elif target_bitrate == '192' %}
-            <p>🔊 Balanced quality perfect for most devices</p>
-            {% elif target_bitrate == '256' %}
-            <p>🔊 High quality for music enthusiasts</p>
-            {% elif target_bitrate == '320' %}
-            <p>🔊 Premium MP3 quality — best possible for MP3 format</p>
-            {% elif target_bitrate == 'flac' %}
-            <p>💎 Lossless quality — studio-grade audio preservation</p>
+        <div class="process-actions">
+            {% if download_url and not error %}
+                <a href="{{ download_url }}" class="process-download-btn" download>
+                    <span>&#11015;</span>
+                    <span>Download {{ bitrate|default:"" }} MP3</span>
+                </a>
             {% endif %}
+            <a href="{% url 'converter:home' %}" class="process-back-btn">&larr; Back to HimigTube</a>
         </div>
-
-        <div class="back-home">
-            <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
-        </div>
-    </div>
-
-    <script>
-        let progress = 0;
-        const fill = document.getElementById("progressFill");
-        const area = document.getElementById("downloadArea");
-        const loadingSection = document.getElementById("loadingSection");
-        const commentText = document.getElementById("loadingMessage");
-        const progressPercent = document.getElementById("progressPercent");
-
-        const conversionMessages = [
-            "🎚️ Analyzing audio file...",
-            "📊 Detecting current bitrate and quality...",
-            "⚙️ Converting to {{ target_bitrate }} {% if target_bitrate == 'flac' %}FLAC{% else %}kbps{% endif %}...",
-            "🎄 Polishing audio clarity for your Christmas playlist...",
-            "✨ Finalizing conversion...",
-            "✅ Quality enhancement complete!"
-        ];
-
-        let messageIndex = 0;
-        const messageChanger = setInterval(() => {
-            if (messageIndex < conversionMessages.length) {
-                commentText.textContent = conversionMessages[messageIndex];
-                messageIndex++;
-            }
-        }, 1600);
-
-        const simulateProgress = setInterval(() => {
-            progress += Math.random() * 14;
-            const currentProgress = Math.min(progress, 100);
-            fill.style.width = currentProgress + "%";
-            progressPercent.textContent = Math.floor(currentProgress) + "%";
-
-            if (progress >= 100) {
-                clearInterval(simulateProgress);
-                clearInterval(messageChanger);
-                loadingSection.style.display = "none";
-                area.classList.remove("hidden");
-
-                setTimeout(() => {
-                    const dlBtn = document.querySelector(".download-btn");
-                    if (dlBtn) dlBtn.click();
-                }, 900);
-            }
-        }, 360);
-    </script>
-    {% endif %}
-</div>
+    </section>
+</main>
 {% endblock %}

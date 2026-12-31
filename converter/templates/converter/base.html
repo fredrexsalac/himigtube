@@ -1,28 +1,84 @@
-<!-- converter/templates/converter/base.html -->
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>{% block title %}HimigTube — 1st Anniversary · Christmas Edition 2026 (v2.0.3){% endblock %}</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071426">
-  {% load static %}
-  <link rel="stylesheet" href="{% static 'converter/css/christmas-theme.css' %}?v=2.0.3-xmas4">
-  <link rel="stylesheet" href="{% static 'converter/css/styles.css' %}?v=2.0.3-xmas4">
-  <link rel="stylesheet" href="{% static 'converter/css/process.css' %}?v=2.0.3-xmas4">
-  <link rel="icon" href="{% static 'converter/logo/logo.png' %}">
-  {% block head %}{% endblock %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HimigTube — New Year 2027 Edition | Free YouTube to MP3 Converter{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}HimigTube New Year 2027 Edition — Fast, free YouTube to MP3 converter, Video to MP3, Music to Video, and Bitrate Changer by Fredrex Salac.{% endblock %}">
+    <meta name="author" content="Fredrex Salac">
+    <meta name="theme-color" content="#0a142f">
+    <link rel="canonical" href="{{ CANONICAL_URL }}">
+    <link rel="manifest" href="{% static 'converter/manifest.json' %}">
+    <link rel="icon" href="{% static 'converter/logo/logo.png' %}" type="image/png">
+    <link rel="apple-touch-icon" href="{% static 'converter/logo/logo.png' %}">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HimigTube">
+    <meta property="og:title" content="{% block og_title %}HimigTube — New Year 2027 Edition{% endblock %}">
+    <meta property="og:description" content="New Year. Fresh Beginnings. Endless Music. One HimigTube. Convert YouTube videos to crisp MP3s for free.">
+    <meta property="og:url" content="{{ CANONICAL_URL }}">
+    <meta property="og:image" content="{{ SITE_URL }}{% static 'converter/logo/logo.png' %}">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="HimigTube — New Year 2027 Edition">
+    <meta name="twitter:description" content="New Year. Fresh Beginnings. Endless Music. One HimigTube.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'converter/css/newyear-theme.css' %}">
+    <link rel="stylesheet" href="{% static 'converter/css/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'converter/css/pwa-styles.css' %}">
+    {% block extra_css %}{% endblock %}
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "HimigTube",
+        "alternateName": "HimigTube New Year 2027 Edition",
+        "url": "{{ SITE_URL }}",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "All",
+        "softwareVersion": "{{ APP_VERSION }}",
+        "author": {
+            "@type": "Person",
+            "name": "Fredrex Salac"
+        },
+        "description": "Free YouTube to MP3 converter, Video to MP3 extractor, Music to Video creator, and Audio Bitrate Changer."
+    }
+    </script>
 </head>
 <body>
-  <!-- Decorative Winter Night Backdrop -->
-  <div class="winter-scene" aria-hidden="true">
-    <div class="winter-aurora winter-aurora-1"></div>
-    <div class="winter-aurora winter-aurora-2"></div>
-    <div class="winter-stars"></div>
-  </div>
+    <a href="#mainContent" class="skip-link">Skip to main content</a>
 
-  <main class="result-page-main">
+    <div class="pwa-offline-pill" id="pwaOfflinePill" role="status" aria-live="polite">
+        <span>Offline mode</span>
+    </div>
+
     {% block content %}{% endblock %}
-  </main>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+    <aside class="pwa-install-banner" id="pwaInstallBanner" aria-label="Install HimigTube App">
+        <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube" class="pwa-install-icon">
+        <div class="pwa-install-copy">
+            <div class="pwa-install-title">Install HimigTube 2027</div>
+            <div class="pwa-install-desc">Quick access to MP3 conversion right from your home screen.</div>
+        </div>
+        <div class="pwa-install-actions">
+            <button type="button" class="pwa-btn-install" id="pwaInstallBtn">Install</button>
+            <button type="button" class="pwa-btn-dismiss" id="pwaDismissBtn" aria-label="Dismiss install banner">&times;</button>
+        </div>
+    </aside>
+
+    <script src="{% static 'converter/js/fireworks.js' %}"></script>
+    <script src="{% static 'converter/js/script.js' %}"></script>
+    <script src="{% static 'converter/js/pwa.js' %}"></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

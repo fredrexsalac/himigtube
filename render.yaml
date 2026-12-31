@@ -5,5 +5,9 @@ services:
     buildCommand: |
       apt-get update && apt-get install -y ffmpeg
       pip install -r requirements.txt
+      python manage.py collectstatic --noinput
     startCommand: gunicorn himigtube.wsgi
     plan: free
+    # Production releases are triggered deliberately (Deploy Hook / GitHub Actions),
+    # never by a plain `git push`. See docs/RELEASE_NEW_YEAR_2027.md.
+    autoDeploy: false

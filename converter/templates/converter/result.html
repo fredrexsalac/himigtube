@@ -1,158 +1,47 @@
 {% extends "converter/base.html" %}
 {% load static %}
 
-{% block title %}
-  {% if success %}Download Ready{% else %}Conversion Failed{% endif %} - HimigTube Christmas 2026
+{% block title %}{{ title|default:"Conversion Result" }} | HimigTube New Year 2027{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'converter/css/process.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="result-container">
-  <!-- Decorative Snow Mantle & Fairy Lights -->
-  <div class="result-snow-cap" aria-hidden="true">
-    <svg viewBox="0 0 640 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="resSnowGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="72%" stop-color="#e0f2fe"/>
-          <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.9"/>
-        </linearGradient>
-      </defs>
-      <path fill="url(#resSnowGrad)"
-        d="M0,0 L640,0 L640,10 C612,20 584,22 556,14 C528,6 498,22 466,16 C434,10 404,24 372,16 C340,8 308,24 276,16 C244,8 212,23 180,15 C148,7 116,22 84,15 C54,8 26,20 0,11 Z"/>
-    </svg>
-  </div>
-  <div class="result-lights" aria-hidden="true">
-    <span class="r-bulb rb-red"></span>
-    <span class="r-bulb rb-gold"></span>
-    <span class="r-bulb rb-green"></span>
-    <span class="r-bulb rb-ice"></span>
-    <span class="r-bulb rb-red"></span>
-    <span class="r-bulb rb-gold"></span>
-    <span class="r-bulb rb-green"></span>
-  </div>
+<main class="process-page" id="mainContent">
+    <section class="process-card" aria-label="MP3 conversion result">
+        <div class="process-badge">
+            <span>&#10024;</span>
+            <span>HimigTube {{ APP_EDITION }}</span>
+        </div>
 
-  {% if not success or error %}
-  <!-- ❌ ERROR STATE -->
-  <div class="error-state">
-    <div class="error-icon">❄️</div>
-    <h2 class="error-heading">Something went wrong</h2>
-    <p class="error-text">{{ error|default:"An unexpected error occurred. Please try again." }}</p>
-    <a href="{% url 'converter:home' %}" class="download-btn">
-      ⬅️ Bumalik sa Home
-    </a>
-  </div>
-
-  {% else %}
-  <!-- ✅ SUCCESS STATE -->
-  <span class="result-edition-pill">🎂 1st Anniversary · Christmas 2026 · v2.0.3</span>
-
-  {% if title %}
-  <h2 class="result-song-title">
-    {% if is_video_conversion %}🎬{% else %}🎵{% endif %}
-    Na-convert na: {{ title }}
-  </h2>
-  {% endif %}
-
-  {% if thumbnail %}
-    <div class="result-thumb-frame">
-      <img src="{{ thumbnail }}" alt="Thumbnail" class="result-thumb" />
-    </div>
-  {% endif %}
-
-  <!-- 🐱 Meme while progress runs -->
-  <div class="meme-container" id="memeContainer">
-    <div class="tenor-gif-embed"
-         data-postid="6062928582326868864"
-         data-share-method="host"
-         data-aspect-ratio="0.919679"
-         data-width="100%">
-      <a href="https://tenor.com/view/cat-catlaun-wash-washed-laundry-gif-6062928582326868864">Cat GIF</a>
-    </div>
-    <script async src="https://tenor.com/embed.js"></script>
-  </div>
-
-  <!-- 🎄 Snow-topped Progress -->
-  <div class="loading-section" id="loadingSection">
-    <p class="loading-message" id="loadingMessage">🎄 Sandali lang ha… binabalot na ang MP3 mo.</p>
-    <div class="result-progress-stage">
-      <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ✅ Download area — hidden until progress done -->
-  <div class="download-area hidden" id="downloadArea">
-    <div class="result-header">
-      <img src="{% static 'converter/logo/logo.png' %}"
-           alt="HimigTube Logo" class="result-logo">
-      <h1 class="result-title">HimigTube</h1>
-      <p class="result-subtitle">
-        {% if is_video_conversion %}
-          Video to MP3 Converter · Christmas Edition 2026 🎬
+        {% if error %}
+            <h1 class="process-title">Conversion Unavailable</h1>
+            <div class="process-error-box" role="alert">{{ error }}</div>
+            <div class="process-actions">
+                <a href="{% url 'converter:home' %}" class="process-back-btn">&larr; Back to HimigTube</a>
+            </div>
         {% else %}
-          Pinoy YouTube to MP3 Converter · Christmas Edition 2026 🇵🇭
+            <h1 class="process-title">{{ title|default:"Your MP3 is Ready!" }}</h1>
+            <p class="process-subtitle">High-quality audio conversion completed.</p>
+
+            {% if thumbnail %}
+                <img src="{{ thumbnail }}" alt="{{ title }}" class="process-thumb">
+            {% endif %}
+
+            <div class="process-actions">
+                {% if download_url %}
+                    <a href="{{ download_url }}" class="process-download-btn" download>
+                        <span>&#11015;</span>
+                        <span>Download MP3</span>
+                    </a>
+                {% endif %}
+                <a href="{% url 'converter:home' %}" class="process-back-btn">&larr; Convert Another</a>
+            </div>
+
+            <p class="process-status-note">
+                Tip: If the download opens in a player tab, right-click or use the menu to save the MP3 file.
+            </p>
         {% endif %}
-      </p>
-    </div>
-
-    <p class="success-text">🎁 Handa na ang iyong Christmas MP3!</p>
-
-    <div>
-      <a href="{{ download_url }}" class="download-btn" download>
-        ⬇️ I-download ang MP3
-      </a>
-    </div>
-
-    <div class="back-home">
-      <a href="{% url 'converter:home' %}" class="home-link">⬅️ Bumalik sa Home</a>
-    </div>
-  </div>
-
-  <script>
-    let progress = 0;
-    const fill    = document.getElementById("progressFill");
-    const area    = document.getElementById("downloadArea");
-    const loading = document.getElementById("loadingSection");
-    const msg     = document.getElementById("loadingMessage");
-    const meme    = document.getElementById("memeContainer");
-
-    const hugotLines = [
-      "🎄 Malapit na ang Pasko 2026 — pati ang MP3 mo malapit na ring matapos!",
-      "❄️ Tinitimpla ang quality para hindi malamig ang tugtugan ngayong gabi.",
-      "🎁 Binabalot na nang malinis ang kanta mo — parang regalo sa Monito-Monita.",
-      "🔔 Naririnig mo na ba ang Christmas bells? Konting hintay na lang!",
-      "🌀 Sinasala ang ingay — tulad ng mga red flag bago mag-New Year.",
-      "🎧 Tinitiyak na crystal-clear ang audio para swak sa Noche Buena playlist.",
-      "⭐ Pinapakinang ang MP3 mo parang parol sa bintana.",
-      "📼 Minsan kailangan lang maghintay nang konti para sa pinakamagandang kanta."
-    ];
-
-    let idx = 0;
-    const msgTimer = setInterval(() => {
-      msg.textContent = hugotLines[idx % hugotLines.length];
-      idx++;
-    }, 2200);
-
-    const progressTimer = setInterval(() => {
-      progress += Math.random() * 20;
-      fill.style.width = Math.min(progress, 100) + "%";
-
-      if (progress >= 100) {
-        clearInterval(progressTimer);
-        clearInterval(msgTimer);
-        loading.style.display = "none";
-        if (meme) meme.style.display = "none";
-        area.classList.remove("hidden");
-
-        setTimeout(() => {
-          const dlBtn = document.querySelector(".download-btn");
-          if (dlBtn) dlBtn.click();
-        }, 900);
-      }
-    }, 360);
-  </script>
-
-  {% endif %}
-</div>
+    </section>
+</main>
 {% endblock %}

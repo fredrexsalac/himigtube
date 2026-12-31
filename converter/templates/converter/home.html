@@ -1,1014 +1,387 @@
-<!DOCTYPE html>
+{% extends "converter/base.html" %}
 {% load static %}
-<html lang="en">
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
+{% block content %}
+<div class="ny-backdrop" aria-hidden="true"></div>
+<canvas id="homeFireworksCanvas" class="ny-home-fireworks" aria-hidden="true"></canvas>
 
-  <title>HimigTube - 1st Anniversary · Christmas Edition 2026 (v2.0.3)</title>
-
-  <link rel="manifest" href="{% static 'converter/manifest.json' %}">
-  <link rel="apple-touch-icon" href="{% static 'converter/logo/logo.png' %}">
-  <link rel="icon" type="image/png" sizes="192x192" href="{% static 'converter/logo/logo.png' %}">
-
-  <meta name="theme-color" content="#071426">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="HimigTube 1st Anniversary">
-
-  <!-- 🎨 Stylesheets (cache-busted for v2.0.3 Christmas Card theme) -->
-  <link rel="stylesheet" href="{% static 'converter/css/christmas-theme.css' %}?v=2.0.3-xmas4">
-  <link rel="stylesheet" href="{% static 'converter/css/styles.css' %}?v=2.0.3-xmas4">
-  <link rel="stylesheet" href="{% static 'converter/css/process.css' %}?v=2.0.3-xmas4">
-
-  <!-- 🎨 Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest" defer></script>
-
-  <!-- 📜 Deferred JavaScript -->
-  <script src="{% static 'converter/js/script.js' %}?v=2.0.3-xmas4" defer></script>
-  <script src="{% static 'converter/js/pwa.js' %}?v=2.0.3-xmas4" defer></script>
-
-  <!-- ✅ SEO Meta Tags -->
-  <meta name="google-site-verification" content="KR8YruEgVC8J0KU_BLY24s2wHlIWI8pKFwEqP9-TxAg" />
-  <meta property="og:title" content="HimigTube v2.0.3 – Christmas Edition 2026 · Pinoy YouTube to MP3" />
-  <meta property="og:description"
-    content="Easily search, convert, and download your favorite YouTube songs into MP3 — Pinoy Christmas 2026 style! Fast, free, and hassle-free music for Filipino music lovers." />
-  <meta property="og:image" content="https://himigtube.onrender.com/static/converter/logo/logo.png" />
-  <meta property="og:url" content="https://himigtube.onrender.com" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="HimigTube v2.0.3 – Christmas Edition 2026 · Pinoy YouTube to MP3" />
-  <meta name="twitter:description"
-    content="Easily search, convert, and download your favorite YouTube songs into MP3 — Pinoy Christmas 2026 style!" />
-  <meta name="twitter:image" content="https://himigtube.onrender.com/static/converter/logo/logo.png" />
-</head>
-
-<body>
-
-  <!-- ❄️ Winter Night Background Scene (fixed, decorative) -->
-  <div class="winter-scene" aria-hidden="true">
-    <div class="winter-aurora winter-aurora-1"></div>
-    <div class="winter-aurora winter-aurora-2"></div>
-    <div class="winter-stars"></div>
-
-    <!-- Ambient snowfall canvas -->
-    <canvas id="homeSnowCanvas" class="home-snow-canvas"></canvas>
-
-    <!-- Subtle snowy pine horizon at bottom -->
-    <div class="winter-horizon">
-      <svg viewBox="0 0 1440 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="homeFarSnow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#071426" stop-opacity="0.88"/>
-          </linearGradient>
-          <linearGradient id="homeNearSnow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.16"/>
-            <stop offset="100%" stop-color="#061121" stop-opacity="0.72"/>
-          </linearGradient>
-        </defs>
-        <path fill="url(#homeFarSnow)" d="M0,130 Q220,70 460,120 T960,105 T1440,122 L1440,200 L0,200 Z"/>
-        <g fill="#0c3b2e" opacity="0.58">
-          <polygon points="80,108 55,172 105,172"/>
-          <polygon points="80,88 61,138 99,138"/>
-          <polygon points="142,126 122,178 162,178"/>
-          <polygon points="1358,106 1332,172 1384,172"/>
-          <polygon points="1358,86 1339,138 1377,138"/>
-          <polygon points="1294,124 1274,176 1314,176"/>
-        </g>
-        <path fill="url(#homeNearSnow)" d="M0,164 Q360,136 720,160 T1440,152 L1440,200 L0,200 Z"/>
-      </svg>
-    </div>
-  </div>
-
-  <!-- 🔄 Conversion Loading Overlay (hidden by default) -->
-  <div id="loading" class="loading hidden" role="status" aria-live="polite">
-    <div class="loading-modal-box">
-      <div class="spinner" aria-hidden="true"></div>
-      <p class="loading-comment" id="loadingOverlayComment">🎄 Hang tight, preparing your Christmas MP3…</p>
-      <div class="loading-mini-bar" aria-hidden="true">
-        <div class="loading-mini-bar-fill"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 🎄 Hero Header -->
-  <header class="header">
-    <!-- Festive Christmas Fairy Light Garland -->
-    <div class="fairy-lights-garland" aria-hidden="true">
-      <svg class="garland-wire" viewBox="0 0 1100 36" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0,6 Q137,32 275,10 T550,10 T825,10 T1100,6" fill="none" stroke="rgba(224,242,254,0.28)" stroke-width="1.8"/>
-      </svg>
-      <div class="garland-bulbs">
-        <span class="g-bulb g-red"></span>
-        <span class="g-bulb g-gold"></span>
-        <span class="g-bulb g-green"></span>
-        <span class="g-bulb g-ice"></span>
-        <span class="g-bulb g-red"></span>
-        <span class="g-bulb g-gold"></span>
-        <span class="g-bulb g-green"></span>
-        <span class="g-bulb g-ice"></span>
-        <span class="g-bulb g-red"></span>
-        <span class="g-bulb g-gold"></span>
-        <span class="g-bulb g-green"></span>
-      </div>
-    </div>
-
-    <div class="header-top">
-      <div class="info-button-row">
-        <button class="info-pill" type="button" data-modal-target="infoModal">
-          <i data-lucide="info"></i> About &amp; Release Notes
-        </button>
-        <button class="info-pill anniv-trigger-pill" type="button" id="openAnniversaryBtn">
-          🎂 1st Anniversary Letter
-        </button>
-        <span class="edition-chip">❄️ v2.0.3 · 1st Anniversary</span>
-      </div>
-    </div>
-
-    <div class="hero-core">
-      <div class="logo-halo">
-        <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="logo" fetchpriority="high" />
-      </div>
-      <div class="brand-text">
-        <span class="hero-kicker">🎂 1st Anniversary · 🎄 Christmas Edition 2026</span>
-        <h1 class="title">HimigTube</h1>
-        <p class="subtitle">Pinoy YouTube to MP3 Downloader 🇵🇭</p>
-      </div>
-    </div>
-  </header>
-
-  <!-- ❄️ Subtle Snowy Contour Divider -->
-  <div class="snow-divider" aria-hidden="true">
-    <svg viewBox="0 0 1440 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path fill="rgba(224,242,254,0.08)" d="M0,14 C320,28 640,0 960,14 C1180,22 1340,8 1440,14 L1440,28 L0,28 Z"/>
-    </svg>
-  </div>
-
-  <!-- 🎛️ Stabilized Navigation Menu -->
-  <nav class="nav-menu" aria-label="Converter features">
-    <div class="nav-container" role="tablist">
-      <button id="youtubeTab" type="button" role="tab" aria-selected="true" aria-controls="youtubeSection" class="nav-tab active" onclick="switchTab('youtube')">
-        <i data-lucide="music"></i><span>YouTube to MP3</span>
-      </button>
-      <button id="videoTab" type="button" role="tab" aria-selected="false" aria-controls="videoSection" class="nav-tab" onclick="switchTab('video')">
-        <i data-lucide="video"></i><span>Video to MP3</span>
-      </button>
-      <button id="musicvideoTab" type="button" role="tab" aria-selected="false" aria-controls="musicvideoSection" class="nav-tab" onclick="switchTab('musicvideo')">
-        <i data-lucide="film"></i><span>Music to Video</span>
-      </button>
-      <button id="bitrateTab" type="button" role="tab" aria-selected="false" aria-controls="bitrateSection" class="nav-tab" onclick="switchTab('bitrate')">
-        <i data-lucide="sliders"></i><span>Bitrate Changer</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- 🔍 Main Content Area -->
-  <main class="main-content">
-
-    <!-- FEATURE #1: YouTube to MP3 Section -->
-    <section id="youtubeSection" class="conversion-section active" role="tabpanel" aria-labelledby="youtubeTab">
-      <form method="GET" action="{% url 'converter:home' %}" class="search-form" id="searchForm">
-        <div class="search-container">
-          <div class="search-input-wrap">
-            <i data-lucide="search" class="search-lead-icon" aria-hidden="true"></i>
-            <input type="text" name="query" id="searchInput" value="{{ query }}"
-              placeholder="Maghanap ng kanta o Pamaskong tugtugin..." required
-              class="search-input" autocomplete="off" aria-label="Search YouTube songs" />
-            <button type="button" id="searchClearBtn" class="search-clear-btn {% if not query %}hidden{% endif %}" aria-label="Clear search">
-              <i data-lucide="x"></i>
-            </button>
-          </div>
-          <button type="submit" class="search-btn">
-            <i data-lucide="search"></i><span>Search</span>
-          </button>
-
-          <!-- 📋 Search Suggestions Dropdown -->
-          <div id="searchSuggestions" class="search-suggestions hidden" role="listbox" aria-label="Search suggestions">
-            <div class="suggestions-list" id="suggestionsList"></div>
-          </div>
-        </div>
-      </form>
-
-      {% if search_error %}
-      <div class="status-banner warning">
-        <p>{{ search_error }}</p>
-      </div>
-      {% endif %}
-
-      {% if query %}
-      <div class="results-header">
-        <p class="results-query-label">🎄 Search results for <strong>“{{ query }}”</strong></p>
-        <a href="{% url 'converter:home' %}" class="results-reset-link">← Back to Holiday Picks</a>
-      </div>
-      {% else %}
-      <!-- 🎧 SPOTIFY-STYLE CHRISTMAS FYP VIDEOS 2026 -->
-      <section class="fyp-section" id="christmasFypSection" aria-label="Christmas FYP Video Recommendations 2026">
-        <div class="fyp-header">
-          <div class="fyp-heading-group">
-            <span class="fyp-live-badge"><span class="fyp-live-dot" aria-hidden="true"></span> MADE FOR YOU · FYP 2026</span>
-            <h2 class="fyp-title">Christmas FYP Videos</h2>
-            <p class="fyp-subtitle">Curated holiday music videos tailored to your mood — preview live or convert straight to MP3 ❄️</p>
-          </div>
-          <div class="fyp-controls">
-            <button type="button" class="fyp-ctrl-btn fyp-shuffle-btn" id="fypShuffleBtn" title="Shuffle Christmas FYP">
-              <i data-lucide="shuffle"></i><span>Shuffle Mix</span>
-            </button>
-            <div class="fyp-nav-arrows" aria-label="Scroll FYP videos">
-              <button type="button" class="fyp-arrow-btn" id="fypPrevRail" aria-label="Scroll left">
-                <i data-lucide="chevron-left"></i>
-              </button>
-              <button type="button" class="fyp-arrow-btn" id="fypNextRail" aria-label="Scroll right">
-                <i data-lucide="chevron-right"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Spotify-style Mood Filter Pills -->
-        <div class="fyp-mood-bar" role="tablist" aria-label="Christmas FYP moods">
-          <button type="button" class="fyp-mood-chip active" data-fyp-mood="all" role="tab" aria-selected="true">✨ All For You</button>
-          <button type="button" class="fyp-mood-chip" data-fyp-mood="pinoy" role="tab" aria-selected="false">🇵🇭 Pinoy Pasko</button>
-          <button type="button" class="fyp-mood-chip" data-fyp-mood="party" role="tab" aria-selected="false">🎉 Party &amp; Pop</button>
-          <button type="button" class="fyp-mood-chip" data-fyp-mood="cozy" role="tab" aria-selected="false">☕ Cozy Winter</button>
-          <button type="button" class="fyp-mood-chip" data-fyp-mood="hugot" role="tab" aria-selected="false">💔 Pasko Hugot</button>
-        </div>
-
-        <!-- Horizontal Video Recommendation Shelf -->
-        <div class="fyp-rail" id="fypVideoRail" data-api-url="{% url 'converter:christmas_fyp' %}">
-          <!-- Frost shimmer placeholders while loading live Christmas FYP videos -->
-          <div class="fyp-card fyp-skeleton" aria-hidden="true"><div class="fyp-sk-thumb"></div><div class="fyp-sk-line w-85"></div><div class="fyp-sk-line w-55"></div></div>
-          <div class="fyp-card fyp-skeleton" aria-hidden="true"><div class="fyp-sk-thumb"></div><div class="fyp-sk-line w-85"></div><div class="fyp-sk-line w-55"></div></div>
-          <div class="fyp-card fyp-skeleton" aria-hidden="true"><div class="fyp-sk-thumb"></div><div class="fyp-sk-line w-85"></div><div class="fyp-sk-line w-55"></div></div>
-          <div class="fyp-card fyp-skeleton" aria-hidden="true"><div class="fyp-sk-thumb"></div><div class="fyp-sk-line w-85"></div><div class="fyp-sk-line w-55"></div></div>
-        </div>
-      </section>
-      {% endif %}
-
-      {% if results %}
-      <div class="results">
-        {% for result in results %}
-        <article class="result-item"
-          data-video-id="{{ result.video_id }}"
-          data-title="{{ result.title }}"
-          data-duration="{{ result.duration }}"
-          data-thumbnail="{{ result.thumbnail }}">
-          <!-- Left: 16:9 Media Thumbnail with 3s WebP hover peek & click-to-preview -->
-          <div class="thumbnail previewable"
-            data-preview-url="https://i.ytimg.com/an_webp/{{ result.video_id }}/mqdefault_6s.webp"
-            role="button" tabindex="0" aria-label="Preview {{ result.title }}">
-            <img src="{{ result.thumbnail }}" alt="{{ result.title }}" class="result-thumb" loading="lazy"
-              data-static-src="{{ result.thumbnail }}" />
-            <span class="result-thumb-duration">{{ result.duration }}</span>
-            <span class="result-play-fab" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"></polygon></svg>
+<!-- Top Navigation Bar -->
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="{% url 'converter:home' %}" class="brand" aria-label="HimigTube Home">
+            <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" class="brand-logo">
+            <span class="brand-text">
+                <span class="brand-name">HimigTube</span>
+                <span class="brand-edition">New Year 2027 Edition</span>
             </span>
-            <span class="preview-hint"><i data-lucide="play" class="tiny-icon"></i> 3s peek</span>
-          </div>
+        </a>
 
-          <!-- Center: Track Metadata -->
-          <div class="result-text">
-            <div class="result-badges-row">
-              <span class="result-rank-pill">#{{ forloop.counter }}</span>
-              <span class="result-hq-pill">❄️ MP3 Ready</span>
-              <span class="result-duration-pill">
-                <i data-lucide="clock" class="tiny-icon"></i> {{ result.duration }}
-              </span>
-            </div>
-            <h3 class="song-title" title="{{ result.title }}">{{ result.title }}</h3>
-            <p class="song-submeta">YouTube Audio · High-Quality Conversion</p>
-          </div>
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="#converterHub" class="nav-link">Converter</a>
+            <a href="#fypSection" class="nav-link">FYP 2027</a>
+            <a href="#discoverySection" class="nav-link">Discover</a>
+            <button type="button" class="nav-link nav-btn" data-open-modal="aboutModal">About</button>
+        </nav>
 
-          <!-- Right: Actions -->
-          <div class="result-actions">
-            <form method="POST" action="{% url 'converter:process' %}" class="result-convert-form"
-              data-loading-msg="Preparing {{ result.title|truncatechars:24 }}…">
-              {% csrf_token %}
-              <input type="hidden" name="video_id" value="{{ result.video_id }}">
-              <button type="submit" class="convert-btn">
-                <i data-lucide="download"></i><span>Convert to MP3</span>
-              </button>
-            </form>
-            <button type="button" class="result-preview-btn">
-              <i data-lucide="play"></i><span>Preview</span>
+        <div class="topbar-actions">
+            <span class="version-badge">v{{ APP_VERSION }}</span>
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNav">
+                <span></span>
+                <span></span>
+                <span></span>
             </button>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-      {% elif query and not search_error %}
-      <div class="search-prompt">
-        <p>❄️ Walang nahanap na tugtugin para sa “{{ query }}”. Subukan ang ibang title o artist!</p>
-      </div>
-      {% elif recommended_songs %}
-      <div class="recommended-section">
-        <div class="section-heading">
-          <span class="section-pill">🎄 Featured Picks</span>
-          <h2 class="recommended-title">Suggested for You!</h2>
-          <p class="recommended-subtitle">Mga sikat at Pamaskong kanta ngayong 2026 — click mo lang yung gusto mong i-convert ❄️</p>
         </div>
-        <div class="recommended-grid">
-          {% for song in recommended_songs %}
-          <article class="recommended-item">
-            <div class="recommended-thumbnail">
-              <img src="{{ song.thumbnail }}" alt="{{ song.title }}" class="recommended-thumb" loading="lazy" />
-              <span class="thumb-duration-badge">
-                <i data-lucide="clock" class="tiny-icon"></i> {{ song.duration }}
-              </span>
-              <div class="play-overlay" aria-hidden="true"><i data-lucide="music"></i></div>
-            </div>
-            <div class="recommended-info">
-              <h3 class="recommended-song-title" title="{{ song.title }}">{{ song.title }}</h3>
-              <form method="POST" action="{% url 'converter:process' %}" class="card-convert-form"
-                data-loading-msg="Converting {{ song.title|truncatechars:26 }}…">
-                {% csrf_token %}
-                <input type="hidden" name="video_id" value="{{ song.video_id }}">
-                <button type="submit" class="recommended-convert-btn">
-                  <i data-lucide="music"></i><span>Convert to MP3</span>
-                </button>
-              </form>
-            </div>
-          </article>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      {% if filipino_discovery %}
-      <div class="recommended-section">
-        <div class="section-heading">
-          <span class="section-pill pill-pinoy">🇵🇭 Pinoy Pasko 2026</span>
-          <h2 class="recommended-title">Pinoy Christmas &amp; OPM Hits</h2>
-          <p class="recommended-subtitle">Mula Jose Mari Chan classics hanggang BINI, SB19 at Ben&amp;Ben — ramdam na ramdam ang Pasko!</p>
-        </div>
-        <div class="recommended-grid">
-          {% for song in filipino_discovery %}
-          <article class="recommended-item">
-            <div class="recommended-thumbnail">
-              <img src="{{ song.thumbnail }}" alt="{{ song.title }}" class="recommended-thumb" loading="lazy" />
-              <span class="artist-badge filipino-badge">OPM</span>
-              <div class="play-overlay" aria-hidden="true"><i data-lucide="music"></i></div>
-            </div>
-            <div class="recommended-info">
-              <h3 class="recommended-song-title" title="{{ song.title }}">{{ song.title }}</h3>
-              <p class="recommended-duration">{{ song.artist }}</p>
-              <form method="POST" action="{% url 'converter:process' %}" class="card-convert-form"
-                data-loading-msg="Converting {{ song.title|truncatechars:26 }}…">
-                {% csrf_token %}
-                <input type="hidden" name="video_id" value="{{ song.video_id }}">
-                <button type="submit" class="recommended-convert-btn">
-                  <i data-lucide="music"></i><span>Convert Pinoy Track</span>
-                </button>
-              </form>
-            </div>
-          </article>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      {% if global_discovery %}
-      <div class="recommended-section">
-        <div class="section-heading">
-          <span class="section-pill pill-global">❄️ Global Holiday</span>
-          <h2 class="recommended-title">Global Christmas &amp; Winter Hits</h2>
-          <p class="recommended-subtitle">Timeless Christmas anthems at pinaka-streamed winter tracks ngayong 2026.</p>
-        </div>
-        <div class="recommended-grid">
-          {% for song in global_discovery %}
-          <article class="recommended-item">
-            <div class="recommended-thumbnail">
-              <img src="{{ song.thumbnail }}" alt="{{ song.title }}" class="recommended-thumb" loading="lazy" />
-              <span class="artist-badge global-badge">Global</span>
-              <div class="play-overlay" aria-hidden="true"><i data-lucide="music"></i></div>
-            </div>
-            <div class="recommended-info">
-              <h3 class="recommended-song-title" title="{{ song.title }}">{{ song.title }}</h3>
-              <p class="recommended-duration">{{ song.artist }}</p>
-              <form method="POST" action="{% url 'converter:process' %}" class="card-convert-form"
-                data-loading-msg="Converting {{ song.title|truncatechars:26 }}…">
-                {% csrf_token %}
-                <input type="hidden" name="video_id" value="{{ song.video_id }}">
-                <button type="submit" class="recommended-convert-btn">
-                  <i data-lucide="music"></i><span>Convert Global Track</span>
-                </button>
-              </form>
-            </div>
-          </article>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-    </section>
-
-    <!-- FEATURE #2: Video to MP3 Section -->
-    <section id="videoSection" class="conversion-section" role="tabpanel" aria-labelledby="videoTab">
-      <div class="upload-container">
-        <div class="upload-header">
-          <span class="section-pill">🎬 Video Extractor</span>
-          <h2 class="upload-title"><i data-lucide="video"></i> Upload Your Video</h2>
-          <p class="upload-subtitle">I-upload mo yung video file mo at gagawin namin siyang malinaw na MP3!</p>
-        </div>
-
-        <form method="POST" action="{% url 'converter:video_upload' %}" enctype="multipart/form-data"
-          class="upload-form" data-loading-msg="Extracting crisp MP3 from your video…">
-          {% csrf_token %}
-          <div class="file-drop-area" id="fileDropArea" data-file-input="videoFile">
-            <div class="file-drop-content">
-              <div class="file-drop-icon"><i data-lucide="folder-open"></i></div>
-              <p class="file-drop-text">Drag &amp; drop your video here</p>
-              <p class="file-drop-or">or</p>
-              <button type="button" class="file-select-btn"
-                onclick="event.stopPropagation(); document.getElementById('videoFile').click()">Choose Video File</button>
-              <input type="file" id="videoFile" name="video_file" accept="video/*" class="sr-only-input" required>
-            </div>
-          </div>
-
-          <div class="file-info hidden" id="fileInfo">
-            <p class="selected-file"><strong>Selected:</strong> <span id="fileName"></span></p>
-            <p class="file-size"><strong>Size:</strong> <span id="fileSize"></span></p>
-          </div>
-
-          <button type="submit" class="upload-convert-btn">
-            <i data-lucide="music"></i><span>Convert to MP3</span>
-          </button>
-        </form>
-
-        <div class="upload-info">
-          <h3><i data-lucide="list"></i> Supported Formats</h3>
-          <p>MP4, AVI, MOV, MKV, WMV, FLV, 3GP, WEBM</p>
-          <p><strong>Max file size:</strong> 100MB</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURE #3: Music to Video Section -->
-    <section id="musicvideoSection" class="conversion-section" role="tabpanel" aria-labelledby="musicvideoTab">
-      <div class="upload-container">
-        <div class="upload-header">
-          <span class="section-pill">🎥 MV Finder</span>
-          <h2 class="upload-title"><i data-lucide="film"></i> Find Official Music Video</h2>
-          <p class="upload-subtitle">I-upload mo yung audio file at hahanapin namin yung official music video!</p>
-        </div>
-
-        <form method="POST" action="{% url 'converter:music_to_video' %}" enctype="multipart/form-data"
-          class="upload-form" data-loading-msg="Analyzing audio &amp; searching for the official music video…">
-          {% csrf_token %}
-          <div class="file-drop-area" id="audioDropArea" data-file-input="audioFile">
-            <div class="file-drop-content">
-              <div class="file-drop-icon"><i data-lucide="music"></i></div>
-              <p class="file-drop-text">Drag &amp; drop your audio file here</p>
-              <p class="file-drop-or">or</p>
-              <button type="button" class="file-select-btn"
-                onclick="event.stopPropagation(); document.getElementById('audioFile').click()">Choose Audio File</button>
-              <input type="file" id="audioFile" name="audio_file" accept="audio/*" class="sr-only-input" required>
-            </div>
-          </div>
-
-          <div class="file-info hidden" id="audioFileInfo">
-            <p class="selected-file"><strong>Selected:</strong> <span id="audioFileName"></span></p>
-            <p class="file-size"><strong>Size:</strong> <span id="audioFileSize"></span></p>
-          </div>
-
-          <button type="submit" class="upload-convert-btn">
-            <i data-lucide="search"></i><span>Find Official Video</span>
-          </button>
-
-          <div class="feature-feedback">
-            <p class="feature-status" id="musicVideoStatus">Ready to analyze your audio 🎧</p>
-          </div>
-        </form>
-
-        <div class="upload-info">
-          <h3><i data-lucide="info"></i> How it works</h3>
-          <p>1. Upload your audio/music file (MP3, WAV, M4A, FLAC, OGG, AAC)</p>
-          <p>2. We analyze metadata and search YouTube for the official MV</p>
-          <p>3. Open or download the matched music video directly!</p>
-          <p><strong>Max file size:</strong> 50MB</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURE #4: Bitrate Changer Section -->
-    <section id="bitrateSection" class="conversion-section" role="tabpanel" aria-labelledby="bitrateTab">
-      <div class="upload-container">
-        <div class="upload-header">
-          <span class="section-pill">🎚️ Audio Refinery</span>
-          <h2 class="upload-title"><i data-lucide="sliders"></i> Change Audio Bitrate</h2>
-          <p class="upload-subtitle">I-upload mo yung audio at piliin ang quality na swak sa headphones o storage mo!</p>
-        </div>
-
-        <form method="POST" action="{% url 'converter:bitrate_changer' %}" enctype="multipart/form-data"
-          class="upload-form" data-loading-msg="Enhancing your audio quality…">
-          {% csrf_token %}
-          <div class="file-drop-area" id="bitrateDropArea" data-file-input="bitrateAudioFile">
-            <div class="file-drop-content">
-              <div class="file-drop-icon"><i data-lucide="headphones"></i></div>
-              <p class="file-drop-text">Drag &amp; drop your audio file here</p>
-              <p class="file-drop-or">or</p>
-              <button type="button" class="file-select-btn"
-                onclick="event.stopPropagation(); document.getElementById('bitrateAudioFile').click()">Choose Audio File</button>
-              <input type="file" id="bitrateAudioFile" name="bitrate_audio_file" accept="audio/*" class="sr-only-input" required>
-            </div>
-          </div>
-
-          <div class="file-info hidden" id="bitrateFileInfo">
-            <p class="selected-file"><strong>Selected:</strong> <span id="bitrateFileName"></span></p>
-            <p class="file-size"><strong>Size:</strong> <span id="bitrateFileSize"></span></p>
-            <p class="current-quality hidden" id="currentBitrateRow"><strong>Current Bitrate:</strong> <span id="currentBitrate"></span></p>
-          </div>
-
-          <div class="bitrate-selector">
-            <label for="bitrateSelect">Select Target Quality</label>
-            <select id="bitrateSelect" name="target_bitrate" class="bitrate-dropdown" required>
-              <option value="">-- Choose Audio Quality --</option>
-              <option value="128">🔉 Low Quality (128 kbps) — Smaller file size</option>
-              <option value="192">🔊 Medium Quality (192 kbps) — Balanced everyday</option>
-              <option value="256">🎧 High Quality (256 kbps) — Crisp sound</option>
-              <option value="320">✨ Premium Quality (320 kbps) — Best MP3 clarity</option>
-              <option value="flac">💎 Lossless (FLAC) — Studio archival quality</option>
-            </select>
-          </div>
-
-          <button type="submit" class="upload-convert-btn">
-            <i data-lucide="sliders"></i><span>Convert Quality</span>
-          </button>
-
-          <div class="feature-feedback">
-            <p class="feature-status" id="bitrateStatus">Waiting for your audio file 🎧</p>
-          </div>
-        </form>
-
-        <div class="upload-info">
-          <h3><i data-lucide="info"></i> Quality Guide</h3>
-          <p><strong>128 kbps:</strong> Good for casual listening and saving storage space</p>
-          <p><strong>192 kbps:</strong> Balanced quality and file size</p>
-          <p><strong>256–320 kbps:</strong> High quality for music lovers and holiday parties</p>
-          <p><strong>FLAC:</strong> Lossless quality, larger files with studio-grade fidelity</p>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- 🌐 Footer — Snowy Christmas 2026 -->
-  <footer class="footer">
-    <!-- Snowy hills SVG topper -->
-    <div class="footer-snow-top" aria-hidden="true">
-      <svg viewBox="0 0 1440 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <path fill="rgba(224,242,254,0.16)" d="M0,34 C240,64 480,4 720,34 C960,64 1200,8 1440,32 L1440,64 L0,64 Z"/>
-        <path fill="#061224" d="M0,44 C320,16 640,58 960,34 C1180,18 1340,42 1440,36 L1440,64 L0,64 Z"/>
-      </svg>
     </div>
 
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" hidden>
+        <a href="#converterHub" class="mobile-nav-link">Converter</a>
+        <a href="#fypSection" class="mobile-nav-link">FYP 2027</a>
+        <a href="#discoverySection" class="mobile-nav-link">Discover</a>
+        <button type="button" class="mobile-nav-link" data-open-modal="aboutModal">About</button>
+        <button type="button" class="mobile-nav-link" data-open-modal="privacyModal">Privacy</button>
+    </nav>
+</header>
+
+<main id="mainContent" class="page-shell">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="heroHeading">
+        <div class="hero-pill">
+            <span>&#10024;</span>
+            <span>HimigTube {{ APP_EDITION }} &bull; {{ APP_TAGLINE }}</span>
+        </div>
+        <h1 id="heroHeading" class="hero-title">
+            Fresh Beginnings. <span class="gold-text">Endless Music.</span>
+        </h1>
+        <p class="hero-subtitle">
+            Search any YouTube track or paste a link to convert crisp MP3s, extract audio from local videos, create music videos, or adjust bitrates in seconds.
+        </p>
+    </section>
+
+    <!-- Main Converter Hub -->
+    <section id="converterHub" class="converter-hub" aria-label="Audio and video conversion tools">
+        <div class="tabs-bar" role="tablist" aria-label="Converter tools">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab-target="yt-mp3">
+                YouTube to MP3
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="video-mp3">
+                Video to MP3
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="music-video">
+                Music to Video
+            </button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="bitrate-changer">
+                Bitrate Changer
+            </button>
+        </div>
+
+        <!-- Tab 1: YouTube Search / URL to MP3 -->
+        <div class="tab-panel is-active" role="tabpanel" data-tab-panel="yt-mp3">
+            <form method="GET" action="{% url 'converter:home' %}" class="search-form" id="searchForm" autocomplete="off">
+                <div class="search-input-wrap">
+                    <label for="searchQueryInput" class="sr-only">Search YouTube songs or paste a YouTube URL</label>
+                    <input
+                        type="text"
+                        id="searchQueryInput"
+                        name="query"
+                        value="{{ query|default:'' }}"
+                        placeholder="Search a song title, artist, or paste a YouTube URL..."
+                        data-suggest-url="{% url 'converter:search_suggestions' %}"
+                        required
+                    >
+                    <div class="suggestions-box" id="searchSuggestions" hidden></div>
+                </div>
+                <button type="submit" class="btn-primary">Search</button>
+            </form>
+
+            {% if search_error %}
+                <div class="alert-banner alert-error" role="alert">
+                    {{ search_error }}
+                </div>
+            {% endif %}
+
+            {% if results %}
+                <div class="results-section" aria-label="Search results">
+                    <div class="section-head">
+                        <h2 class="section-title">Search Results</h2>
+                        <span class="section-count">{{ results|length }} found</span>
+                    </div>
+                    <div class="cards-grid">
+                        {% for item in results %}
+                            <article class="media-card">
+                                <div class="media-thumb-wrap">
+                                    <img src="{{ item.thumbnail }}" alt="{{ item.title }}" class="media-thumb" loading="lazy">
+                                    {% if item.duration %}
+                                        <span class="media-duration">{{ item.duration }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="media-body">
+                                    <h3 class="media-title">{{ item.title }}</h3>
+                                    <p class="media-meta">{{ item.channel|default:"YouTube" }}</p>
+                                    <div class="media-actions">
+                                        <form method="POST" action="{% url 'converter:process' %}" class="inline-convert-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="video_id" value="{{ item.video_id }}">
+                                            <input type="hidden" name="title" value="{{ item.title }}">
+                                            <input type="hidden" name="thumbnail" value="{{ item.thumbnail }}">
+                                            <button type="submit" class="btn-convert">Convert MP3</button>
+                                        </form>
+                                        <button type="button" class="btn-preview" data-preview-id="{{ item.video_id }}" data-preview-title="{{ item.title }}">
+                                            Preview
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Tab 2: Local Video to MP3 -->
+        <div class="tab-panel" role="tabpanel" data-tab-panel="video-mp3" hidden>
+            <form method="POST" action="{% url 'converter:video_upload' %}" enctype="multipart/form-data" class="upload-form" data-upload-form>
+                {% csrf_token %}
+                <div class="upload-field">
+                    <label for="videoFileInput">Select Video File (MP4, MOV, MKV, WEBM)</label>
+                    <input type="file" id="videoFileInput" name="video_file" accept="video/*" required>
+                </div>
+                <button type="submit" class="btn-primary">Extract MP3</button>
+            </form>
+        </div>
+
+        <!-- Tab 3: Music to Video -->
+        <div class="tab-panel" role="tabpanel" data-tab-panel="music-video" hidden>
+            <form method="POST" action="{% url 'converter:music_to_video' %}" enctype="multipart/form-data" class="upload-form" data-upload-form>
+                {% csrf_token %}
+                <div class="upload-grid">
+                    <div class="upload-field">
+                        <label for="audioCoverFile">Audio Track (MP3, WAV, M4A)</label>
+                        <input type="file" id="audioCoverFile" name="audio_file" accept="audio/*" required>
+                    </div>
+                    <div class="upload-field">
+                        <label for="imageCoverFile">Cover Artwork (JPG, PNG, WEBP)</label>
+                        <input type="file" id="imageCoverFile" name="image_file" accept="image/*" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Create MP4 Video</button>
+            </form>
+        </div>
+
+        <!-- Tab 4: Bitrate Changer -->
+        <div class="tab-panel" role="tabpanel" data-tab-panel="bitrate-changer" hidden>
+            <form method="POST" action="{% url 'converter:bitrate_changer' %}" enctype="multipart/form-data" class="upload-form" data-upload-form>
+                {% csrf_token %}
+                <div class="upload-grid">
+                    <div class="upload-field">
+                        <label for="bitrateAudioInput">Audio File (MP3, WAV, AAC, FLAC)</label>
+                        <input type="file" id="bitrateAudioInput" name="audio_file" accept="audio/*" required>
+                    </div>
+                    <div class="upload-field">
+                        <label for="bitrateSelect">Target Bitrate</label>
+                        <select id="bitrateSelect" name="bitrate">
+                            <option value="128k">128 kbps (Compact)</option>
+                            <option value="192k" selected>192 kbps (Balanced)</option>
+                            <option value="256k">256 kbps (High)</option>
+                            <option value="320k">320 kbps (Studio)</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Convert Bitrate</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- FYP New Year 2027 Shelf -->
+    <section id="fypSection" class="content-section" aria-labelledby="fypHeading">
+        <div class="section-head">
+            <div>
+                <h2 id="fypHeading" class="section-title">For You &bull; 2027 Picks</h2>
+                <p class="section-subtitle">Curated New Year vibes refreshed for your mood</p>
+            </div>
+            <button type="button" class="btn-ghost" id="fypRefreshBtn">Refresh Picks</button>
+        </div>
+
+        <div class="mood-pills" role="group" aria-label="FYP mood filters">
+            <button type="button" class="mood-pill is-active" data-fyp-mood="party">New Year Party</button>
+            <button type="button" class="mood-pill" data-fyp-mood="pinoy">OPM Classics</button>
+            <button type="button" class="mood-pill" data-fyp-mood="fresh">Fresh 2027</button>
+            <button type="button" class="mood-pill" data-fyp-mood="hugot">Acoustic &amp; Chill</button>
+        </div>
+
+        <div class="cards-rail" id="fypVideoRail" data-fyp-url="{% url 'converter:fyp_feed' %}" data-process-url="{% url 'converter:process' %}">
+            <div class="fyp-skeleton">Loading New Year 2027 picks...</div>
+        </div>
+    </section>
+
+    <!-- Discovery Rails -->
+    <section id="discoverySection" class="content-section" aria-label="Music discovery">
+        {% if filipino_discovery %}
+            <div class="section-head">
+                <h2 class="section-title">OPM &amp; Pinoy Favorites</h2>
+            </div>
+            <div class="cards-rail">
+                {% for item in filipino_discovery %}
+                    <article class="media-card">
+                        <div class="media-thumb-wrap">
+                            <img src="{{ item.thumbnail }}" alt="{{ item.title }}" class="media-thumb" loading="lazy">
+                            {% if item.duration %}<span class="media-duration">{{ item.duration }}</span>{% endif %}
+                        </div>
+                        <div class="media-body">
+                            <h3 class="media-title">{{ item.title }}</h3>
+                            <p class="media-meta">{{ item.channel|default:"OPM" }}</p>
+                            <div class="media-actions">
+                                <form method="POST" action="{% url 'converter:process' %}" class="inline-convert-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="video_id" value="{{ item.id }}">
+                                    <input type="hidden" name="title" value="{{ item.title }}">
+                                    <input type="hidden" name="thumbnail" value="{{ item.thumbnail }}">
+                                    <button type="submit" class="btn-convert">Convert MP3</button>
+                                </form>
+                                <button type="button" class="btn-preview" data-preview-id="{{ item.id }}" data-preview-title="{{ item.title }}">Preview</button>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% if global_discovery %}
+            <div class="section-head" style="margin-top: 28px;">
+                <h2 class="section-title">Global Midnight Hits</h2>
+            </div>
+            <div class="cards-rail">
+                {% for item in global_discovery %}
+                    <article class="media-card">
+                        <div class="media-thumb-wrap">
+                            <img src="{{ item.thumbnail }}" alt="{{ item.title }}" class="media-thumb" loading="lazy">
+                            {% if item.duration %}<span class="media-duration">{{ item.duration }}</span>{% endif %}
+                        </div>
+                        <div class="media-body">
+                            <h3 class="media-title">{{ item.title }}</h3>
+                            <p class="media-meta">{{ item.channel|default:"Global" }}</p>
+                            <div class="media-actions">
+                                <form method="POST" action="{% url 'converter:process' %}" class="inline-convert-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="video_id" value="{{ item.id }}">
+                                    <input type="hidden" name="title" value="{{ item.title }}">
+                                    <input type="hidden" name="thumbnail" value="{{ item.thumbnail }}">
+                                    <button type="submit" class="btn-convert">Convert MP3</button>
+                                </form>
+                                <button type="button" class="btn-preview" data-preview-id="{{ item.id }}" data-preview-title="{{ item.title }}">Preview</button>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
     <div class="footer-inner">
-      <div class="footer-brand">
-        <span class="footer-logo-badge">🎄 HimigTube</span>
-        <span class="footer-edition-badge">1st Anniversary · Christmas 2026</span>
-      </div>
-
-      <div class="footer-links">
-        <button type="button" class="footer-link-btn" data-modal-target="infoModal">About</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" class="footer-link-btn" data-modal-target="tosModal">Terms of Service</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" class="footer-link-btn" data-modal-target="privacyModal">Privacy Policy</button>
-      </div>
-
-      <p class="footer-credit">
-        Inspired by <a href="https://ytmp3.as" target="_blank" rel="noopener">YTMP3.as</a>
-        &nbsp;·&nbsp; Made with <span class="heart-accent">♥</span> for Filipino music lovers 🇵🇭
-      </p>
-
-      <p class="footer-copy">
-        &copy; 2025–2026 · HimigTube First Anniversary. All rights reserved.<br>
-        Originally built by a Computer Science student from Biliran Province State University.
-      </p>
-
-      <span class="version-text">🎂 Version 2.0.3 — 1st Anniversary Christmas Edition · 2026</span>
-
-      <div class="footer-deco" aria-hidden="true">
-        ❄️ &nbsp; 🎂 &nbsp; 🎄 &nbsp; ⭐ &nbsp; 💌 &nbsp; 🎵 &nbsp; ❄️
-      </div>
-    </div>
-  </footer>
-
-  <!-- 🎂 FIRST ANNIVERSARY CHRISTMAS CAKE & APPRECIATION LETTER POPUP -->
-  <div id="anniversaryModal" class="anniv-overlay hidden" role="dialog" aria-modal="true"
-       aria-labelledby="annivModalTitle" aria-hidden="true"
-       data-has-query="{% if query %}true{% else %}false{% endif %}">
-    <div class="anniv-confetti" id="annivConfetti" aria-hidden="true"></div>
-
-    <div class="anniv-card">
-      <!-- Top snow mantle on anniversary popup -->
-      <div class="anniv-snow-mantle" aria-hidden="true">
-        <svg viewBox="0 0 680 28" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="annivSnowGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="72%" stop-color="#e0f2fe"/>
-              <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.9"/>
-            </linearGradient>
-          </defs>
-          <path fill="url(#annivSnowGrad)"
-            d="M0,0 L680,0 L680,10 C650,20 622,22 592,14 C562,6 530,22 496,17 C464,12 436,24 402,16 C370,8 338,24 304,16 C270,8 238,23 204,15 C172,7 140,22 106,15 C74,8 42,22 14,13 L0,10 Z"/>
-        </svg>
-      </div>
-
-      <button type="button" class="anniv-close-btn" id="closeAnniversaryBtn" aria-label="Close anniversary celebration">&times;</button>
-
-      <div class="anniv-header">
-        <span class="anniv-ribbon">✨ 1st Anniversary · Christmas Edition 2026 ✨</span>
-        <h2 id="annivModalTitle" class="anniv-title">Happy 1st Anniversary, HimigTube!</h2>
-        <p class="anniv-subtitle">One full year of Filipino music, holiday vibes, and unforgettable melodies · v2.0.3</p>
-      </div>
-
-      <div class="anniv-stage">
-        <!-- 🎂 Left/Top: Animated Christmas Anniversary Cake -->
-        <div class="anniv-cake-col">
-          <div class="cake-scene" aria-hidden="true">
-            <span class="cake-sparkle cs-1">✦</span>
-            <span class="cake-sparkle cs-2">❄</span>
-            <span class="cake-sparkle cs-3">✦</span>
-            <span class="cake-sparkle cs-4">⭐</span>
-
-            <svg class="christmas-cake-svg" viewBox="0 0 220 225" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
-                  <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.45"/>
-                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="cakePlate" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#d97706"/>
-                  <stop offset="35%" stop-color="#fde047"/>
-                  <stop offset="65%" stop-color="#fbbf24"/>
-                  <stop offset="100%" stop-color="#b45309"/>
-                </linearGradient>
-                <linearGradient id="bottomTier" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#dc2626"/>
-                  <stop offset="100%" stop-color="#991b1b"/>
-                </linearGradient>
-                <linearGradient id="topTier" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#166534"/>
-                  <stop offset="100%" stop-color="#14532d"/>
-                </linearGradient>
-                <linearGradient id="frostingGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="75%" stop-color="#f0f9ff"/>
-                  <stop offset="100%" stop-color="#dbeafe"/>
-                </linearGradient>
-                <linearGradient id="candleBody" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#fde047"/>
-                  <stop offset="50%" stop-color="#fffbeb"/>
-                  <stop offset="100%" stop-color="#f59e0b"/>
-                </linearGradient>
-              </defs>
-
-              <!-- Candle Halo & Flickering Flame -->
-              <g class="candle-flame-group">
-                <circle cx="110" cy="30" r="26" fill="url(#flameGlow)"/>
-                <path d="M110,12 C117,22 119,31 110,37 C101,31 103,22 110,12 Z" fill="#f97316"/>
-                <path d="M110,18 C114,25 115,31 110,35 C105,31 106,25 110,18 Z" fill="#fef08a"/>
-              </g>
-
-              <!-- Wick -->
-              <line x1="110" y1="36" x2="110" y2="44" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
-
-              <!-- "1" Anniversary Candle -->
-              <rect x="103" y="43" width="14" height="32" rx="4" fill="url(#candleBody)" stroke="#d97706" stroke-width="1.2"/>
-              <path d="M103,52 L117,47 M103,61 L117,56 M103,70 L117,65" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
-
-              <!-- Top Tier (Evergreen Christmas Cake) -->
-              <rect x="64" y="76" width="92" height="50" rx="10" fill="url(#topTier)" stroke="#052e16" stroke-width="1.4"/>
-              <!-- Snowy Cream Frosting Drips on Top Tier -->
-              <path fill="url(#frostingGrad)"
-                d="M63,83 C63,75 70,73 80,73 L140,73 C150,73 157,75 157,83 L157,91 C152,96 146,88 140,94 C134,101 128,87 121,93 C114,100 107,87 100,94 C93,101 86,88 79,94 C72,100 66,92 63,91 Z"/>
-
-              <!-- Holly Leaves & Berries on Top Tier -->
-              <g transform="translate(88, 70)">
-                <path d="M22,9 C14,1 4,2 2,9 C8,12 14,15 22,11 Z" fill="#16a34a" stroke="#14532d" stroke-width="1"/>
-                <path d="M22,9 C30,1 40,2 42,9 C36,12 30,15 22,11 Z" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
-                <circle cx="19" cy="11" r="3.4" fill="#ef4444"/>
-                <circle cx="25" cy="11" r="3.4" fill="#dc2626"/>
-                <circle cx="22" cy="7.5" r="3.4" fill="#b91c1c"/>
-              </g>
-
-              <!-- Gold Garland Swag on Top Tier -->
-              <path d="M70,111 Q90,120 110,111 T150,111" fill="none" stroke="#fde047" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="90" cy="115" r="2.6" fill="#fef08a"/>
-              <circle cx="110" cy="111" r="2.6" fill="#ef4444"/>
-              <circle cx="130" cy="115" r="2.6" fill="#fef08a"/>
-
-              <!-- Bottom Tier (Festive Velvet Red Cake) -->
-              <rect x="40" y="126" width="140" height="58" rx="12" fill="url(#bottomTier)" stroke="#7f1d1d" stroke-width="1.5"/>
-              <!-- Thick Snowy Icing Drips on Bottom Tier -->
-              <path fill="url(#frostingGrad)"
-                d="M39,134 C39,126 48,124 60,124 L160,124 C172,124 181,126 181,134 L181,143 C175,150 168,140 160,147 C152,155 144,139 135,146 C126,154 118,139 110,147 C102,155 94,139 85,146 C76,154 68,140 60,147 C52,153 45,144 39,143 Z"/>
-
-              <!-- Golden "1st" Medallion on Front of Cake -->
-              <circle cx="110" cy="162" r="14" fill="#fef08a" stroke="#d97706" stroke-width="2"/>
-              <text x="110" y="167" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-size="13" font-weight="700" fill="#991b1b">1st</text>
-
-              <!-- Festive Pearls along Base of Cake -->
-              <g fill="#fef08a">
-                <circle cx="52" cy="179" r="3.5"/>
-                <circle cx="66" cy="179" r="3.5"/>
-                <circle cx="80" cy="179" r="3.5"/>
-                <circle cx="94" cy="179" r="3.5"/>
-                <circle cx="110" cy="179" r="3.5"/>
-                <circle cx="126" cy="179" r="3.5"/>
-                <circle cx="140" cy="179" r="3.5"/>
-                <circle cx="154" cy="179" r="3.5"/>
-                <circle cx="168" cy="179" r="3.5"/>
-              </g>
-
-              <!-- Golden Cake Stand -->
-              <ellipse cx="110" cy="186" rx="88" ry="9" fill="url(#cakePlate)"/>
-              <path d="M98,194 L122,194 L117,210 L103,210 Z" fill="#d97706"/>
-              <ellipse cx="110" cy="212" rx="44" ry="7" fill="url(#cakePlate)"/>
-            </svg>
-          </div>
-          <span class="cake-caption">🎄 1 Year of HimigTube!</span>
-        </div>
-
-        <!-- 💌 Right/Bottom: Animated Opening Envelope & Appreciation Letter -->
-        <div class="anniv-letter-col">
-          <div class="envelope-stage" id="annivEnvelopeStage">
-            <!-- Envelope Back + Animated Flap -->
-            <div class="envelope-back" aria-hidden="true">
-              <div class="envelope-flap"></div>
-            </div>
-
-            <!-- Rising Parchment Appreciation Letter -->
-            <div class="anniv-letter-paper" id="annivLetterPaper">
-              <div class="letter-stamp-row">
-                <span class="letter-date-tag">🎄 Christmas 2026 · 1st Anniversary</span>
-                <span class="letter-seal-mini">💌</span>
-              </div>
-              <p class="letter-greeting">Dear Ka-Himig &amp; Music Lovers,</p>
-              <p class="letter-body">
-                <strong>Maraming-maraming salamat</strong> sa isang buong taon ng suporta at pagtitiwala sa
-                <strong>HimigTube</strong>! From a humble Computer Science passion project to celebrating our
-                <strong>First Anniversary</strong> this Christmas 2026 — every search, every Pinoy OPM favorite,
-                and every song you converted made this milestone possible.
-              </p>
-              <p class="letter-body">
-                Thank you for letting HimigTube be part of your daily playlists, roadtrips, and Noche Buena
-                celebrations. Here’s to more music, smoother updates, and a joyful Christmas ahead!
-              </p>
-              <p class="letter-signoff">
-                Maligayang Pasko at Happy 1st Anniversary! 🇵🇭❤️<br>
-                <span>— With gratitude, The HimigTube Creator</span>
-              </p>
-            </div>
-
-            <!-- Envelope Front Pocket + Wax Seal -->
-            <div class="envelope-front" aria-hidden="true">
-              <div class="envelope-pocket-left"></div>
-              <div class="envelope-pocket-right"></div>
-              <div class="envelope-pocket-bottom"></div>
-              <div class="wax-seal">1st</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="anniv-actions">
-        <button type="button" class="anniv-replay-btn" id="replayAnnivBtn">
-          ✨ Replay Animation
-        </button>
-        <button type="button" class="anniv-enter-btn" id="enterAppAnnivBtn">
-          🎉 Thank You &amp; Enter HimigTube
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 🪟 Info Modal -->
-  <div id="infoModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" aria-hidden="true">
-    <div class="modal-content">
-      <button class="close-btn" type="button" data-close-modal aria-label="Close modal">&times;</button>
-      <div class="modal-hero">
-        <img src="{% static 'converter/logo/logo.png' %}" alt="HimigTube Logo" loading="lazy" />
         <div>
-          <p class="modal-badge">🎂 1st Anniversary · Christmas v2.0.3 · 2026</p>
-          <h2 id="infoModalTitle">About HimigTube</h2>
+            <p class="footer-brand">HimigTube &bull; {{ APP_EDITION }} (v{{ APP_VERSION }})</p>
+            <p class="footer-copy">{{ APP_TAGLINE }} &mdash; Founded &amp; developed by Fredrex Salac.</p>
         </div>
-      </div>
-      <p class="modal-lede"><strong>HimigTube</strong> celebrates its <strong>First Anniversary</strong> this
-        <strong>Christmas Edition 2026 (v2.0.3)</strong> — bringing a stabilized frosted-winter studio, snow-packed
-        festive loading bar, Christmas cake &amp; appreciation letter welcome, snowy buttons, and reliable 4-in-1 media conversion.</p>
-
-      <section class="modal-section">
-        <h3>1️⃣ Ano ang HimigTube? (Christmas 2026 Story)</h3>
-        <p>Isang all-in-one “search → convert → download” music hub na may cozy Pinoy Pasko ambience: crisp Smart Search,
-          snowfall winter sky, festive fairy lights, at installable mobile PWA. Kasama ang apat na core tools:</p>
-        <ul>
-          <li><i data-lucide="music"></i> <strong>YouTube to MP3</strong> – Instant search suggestions, 3-second WebP hover peeks, at curated Pinoy &amp; Global Christmas 2026 playlists.</li>
-          <li><i data-lucide="video"></i> <strong>Video to MP3</strong> – Drag-and-drop video upload (up to 100MB) straight to clean MP3 audio.</li>
-          <li><i data-lucide="film"></i> <strong>Music to Video</strong> – Upload any audio track para hanapin ang official YouTube music video nito gamit ang metadata analysis.</li>
-          <li><i data-lucide="sliders"></i> <strong>Bitrate Changer</strong> – Pumili mula 128 kbps hanggang 320 kbps MP3 o lossless FLAC studio quality.</li>
-        </ul>
-      </section>
-
-      <section class="modal-section">
-        <h3>2️⃣ What’s New in v2.0.3 — Christmas Edition 2026</h3>
-        <ul class="changelog">
-          <li><strong>Christmas Edition 2026 Visual Overhaul</strong> – Retired the Summer 2026 theme in favor of a serene winter twilight palette with aurora glow, ambient snowfall, twinkling fairy lights, and snowy dividers.</li>
-          <li><strong>Snow-Packed Christmas Loading Bar</strong> – Redesigned the splash screen with a layered pack of snow resting over a candy-cane crimson-gold progress bar, holly cluster, and gliding snowflake tracker.</li>
-          <li><strong>Stabilized UI &amp; Responsive Architecture</strong> – Fixed CSS layout conflicts across desktop and mobile breakpoints, aligned equal-height song cards, removed blurry text-stroke artifacts, and unified the search bar.</li>
-          <li><strong>Upload &amp; Form Reliability Fixes</strong> – Added drag-and-drop across all upload tabs, fixed apostrophe handling in track titles, prevented premature loading locks on empty forms, and added browser Back-button recovery.</li>
-          <li><strong>Pinoy Pasko &amp; Global Holiday 2026 Rails</strong> – Updated curated discovery pools with beloved OPM Christmas classics, P-Pop hits, and global holiday favorites.</li>
-          <li><strong>Smarter PWA Cache (v2.0.3)</strong> – Refreshed manifest theme colors and switched service worker HTML requests to network-first so updates and searches stay fresh.</li>
-        </ul>
-      </section>
-
-      <section class="modal-section">
-        <h3><i data-lucide="map-pin"></i> Disclaimer</h3>
-        <p>HimigTube is intended for <strong>personal use only</strong>. Please support and respect original artists and creators.</p>
-        <blockquote class="tagalog-quote">“Pagod ka na bang maghanap ng YouTube to MP3 na gumagana? HimigTube na ang sagot — hugot + Pasko + music = love.”</blockquote>
-      </section>
-
-      <section class="modal-section">
-        <h3><i data-lucide="user"></i> About the Developer</h3>
-        <p>Built with love by a Computer Science student from Biliran Province State University, Philippines 🇵🇭</p>
-      </section>
-
-      <div class="modal-switcher">
-        <button type="button" class="pill-link" data-modal-target="tosModal">View Terms of Service</button>
-        <button type="button" class="pill-link secondary" data-modal-target="privacyModal">View Privacy Policy</button>
-      </div>
+        <div class="footer-links">
+            <button type="button" class="footer-link-btn" data-open-modal="aboutModal">About</button>
+            <button type="button" class="footer-link-btn" data-open-modal="privacyModal">Privacy</button>
+            <button type="button" class="footer-link-btn" data-open-modal="termsModal">Terms</button>
+        </div>
     </div>
-  </div>
+</footer>
 
-  <!-- 📜 Terms Modal -->
-  <div id="tosModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tosModalTitle" aria-hidden="true">
-    <div class="modal-content">
-      <button class="close-btn" type="button" data-close-modal aria-label="Close modal">&times;</button>
-      <div class="modal-hero compact">
-        <div>
-          <p class="modal-badge">House Rules</p>
-          <h2 id="tosModalTitle">Terms of Service</h2>
+<!-- Preview Modal -->
+<div class="ny-modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle" hidden>
+    <div class="ny-modal-card ny-preview-card">
+        <div class="ny-modal-head">
+            <h2 id="previewTitle">Track Preview</h2>
+            <button type="button" class="ny-modal-close" data-close-modal="previewModal" aria-label="Close preview">&times;</button>
         </div>
-      </div>
-      <section class="modal-section">
-        <h3>Definition &amp; Scope</h3>
-        <ul>
-          <li>✅ HimigTube is a <strong>personal-use converter</strong> aligned with R.A. 10173 (Philippine Data Privacy Act) principles.</li>
-          <li>✅ “As-is” ang serbisyo; walang warranty, uptime guarantee, o commercial license.</li>
-          <li>✅ Lahat ng output ay galing sa public YouTube links o files na ikaw mismo ang nag-input.</li>
-        </ul>
-      </section>
-      <section class="modal-section">
-        <h3>Using HimigTube</h3>
-        <ul>
-          <li>✅ Sumunod sa YouTube ToS at copyright ng bawat artist.</li>
-          <li>✅ Ikaw ang responsable sa pag-upload o pag-download gamit ang Smart Search, Video Upload, Music-to-Video, at Bitrate Changer.</li>
-          <li>✅ Supportahan ang opisyal na streaming at releases ng mga paborito mong OPM at international artists.</li>
-        </ul>
-      </section>
-      <section class="modal-section">
-        <h3>Responsible Use</h3>
-        <ul>
-          <li>🚫 Walang resale, rehosting, bundling, o pagbebenta ng downloads.</li>
-          <li>🚫 Iwasan ang infringing/explicit content na labag sa lokal na batas o komunidad.</li>
-          <li>♻️ Service may throttle abusive traffic, scraper bots, o automated bulk downloads.</li>
-        </ul>
-      </section>
-      <section class="modal-section">
-        <h3>User Rights &amp; Remedies</h3>
-        <ul>
-          <li>📧 Maaari kang mag-request ng content removal o data deletion via <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
-          <li>🛡️ Kung may abuse report (copyright or privacy), expect acknowledgement within 48 hours via email.</li>
-        </ul>
-      </section>
-      <div class="modal-switcher">
-        <button type="button" class="pill-link" data-modal-target="privacyModal">Go to Privacy Policy</button>
-        <button type="button" class="pill-link secondary" data-modal-target="infoModal">Back to About</button>
-      </div>
+        <div class="preview-frame-wrap">
+            <iframe id="previewIframe" title="YouTube track preview" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+        <div class="ny-modal-foot">
+            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" id="previewExternalLink" class="btn-ghost">Open on YouTube</a>
+        </div>
     </div>
-  </div>
+</div>
 
-  <!-- 🛡️ Privacy Modal -->
-  <div id="privacyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" aria-hidden="true">
-    <div class="modal-content">
-      <button class="close-btn" type="button" data-close-modal aria-label="Close modal">&times;</button>
-      <div class="modal-hero compact">
-        <div>
-          <p class="modal-badge">Your Data Matters</p>
-          <h2 id="privacyModalTitle">Privacy Policy</h2>
+<!-- About Modal -->
+<div class="ny-modal-backdrop" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
+    <div class="ny-modal-card">
+        <div class="ny-modal-head">
+            <h2 id="aboutTitle">About HimigTube {{ APP_EDITION }}</h2>
+            <button type="button" class="ny-modal-close" data-close-modal="aboutModal" aria-label="Close About dialog">&times;</button>
         </div>
-      </div>
-      <section class="modal-section">
-        <h3>What We Store</h3>
-        <ul>
-          <li>🔐 Minimal session usage data: recent search terms for personalized music recommendations processed in good faith per R.A. 10173.</li>
-          <li>🍪 Optional local storage / cookies: consent banner choice and PWA install prompt state.</li>
-          <li>📁 Uploaded files: temporary server storage habang tumatakbo ang FFmpeg conversion.</li>
-        </ul>
-      </section>
-      <section class="modal-section">
-        <h3>PWA &amp; Caching Behavior</h3>
-        <ul>
-          <li>📱 Service worker (sw.js) caches static stylesheets, scripts, and logo for faster loading.</li>
-          <li>🔁 Kapag may bagong release tulad ng v2.0.3, ina-update ang cache para laging fresh ang Christmas 2026 UI.</li>
-        </ul>
-      </section>
-      <section class="modal-section">
-        <h3>Your Controls &amp; Security</h3>
-        <ul>
-          <li>🧹 Clear cookies/site data anytime to reset consent and session preferences.</li>
-          <li>🔒 Walang third-party ad trackers o selling of personal data.</li>
-          <li>📧 Contact <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a> for privacy inquiries or deletion requests.</li>
-        </ul>
-      </section>
-      <div class="modal-switcher">
-        <button type="button" class="pill-link" data-modal-target="tosModal">View Terms of Service</button>
-        <button type="button" class="pill-link secondary" data-modal-target="infoModal">Back to About</button>
-      </div>
+        <p class="ny-modal-text">
+            HimigTube is a free music utility built by <strong>Fredrex Salac</strong> to make audio conversion fast, clean, and accessible on desktop and mobile.
+        </p>
+        <p class="ny-modal-text">
+            <strong>What's New in v{{ APP_VERSION }}:</strong> Redesigned Midnight Navy &amp; Champagne Gold UI, lightweight Canvas fireworks, improved error resilience, and faster mobile navigation.
+        </p>
     </div>
-  </div>
+</div>
 
-  <!-- Hidden CSRF-secured form used by FYP cards, Search Preview & Video Player Modal -->
-  <form id="fypGlobalConvertForm" method="POST" action="{% url 'converter:process' %}" class="hidden">
-    {% csrf_token %}
-    <input type="hidden" name="video_id" id="fypGlobalVideoId" value="">
-  </form>
-
-  <!-- 🎬 SPOTIFY-STYLE CHRISTMAS FYP VIDEO PLAYER MODAL -->
-  <div id="fypPlayerModal" class="fyp-player-overlay hidden" role="dialog" aria-modal="true"
-       aria-labelledby="fypPlayerTitle" aria-hidden="true">
-    <div class="fyp-player-card">
-      <div class="fyp-player-topbar">
-        <span class="fyp-player-badge" id="fypPlayerBadge">🎄 Christmas FYP 2026</span>
-        <button type="button" class="fyp-player-close" id="fypPlayerCloseBtn" aria-label="Close video player">&times;</button>
-      </div>
-
-      <div class="fyp-iframe-wrap">
-        <iframe id="fypPlayerIframe" src="" title="Christmas FYP Video Player"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen></iframe>
-      </div>
-
-      <div class="fyp-player-meta">
-        <div class="fyp-player-info">
-          <h3 id="fypPlayerTitle" class="fyp-player-title">Select a Christmas video</h3>
-          <p id="fypPlayerSubtitle" class="fyp-player-subtitle">Made For You · HimigTube Christmas 2026</p>
+<!-- Privacy Modal -->
+<div class="ny-modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" hidden>
+    <div class="ny-modal-card">
+        <div class="ny-modal-head">
+            <h2 id="privacyTitle">Privacy Notice</h2>
+            <button type="button" class="ny-modal-close" data-close-modal="privacyModal" aria-label="Close Privacy dialog">&times;</button>
         </div>
-
-        <div class="fyp-player-actions">
-          <button type="button" class="fyp-queue-nav-btn" id="fypPlayerPrevBtn" aria-label="Previous video">
-            <i data-lucide="skip-back"></i>
-          </button>
-          <button type="button" class="fyp-queue-nav-btn" id="fypPlayerNextBtn" aria-label="Next video">
-            <i data-lucide="skip-forward"></i>
-          </button>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="fyp-watch-btn" id="fypPlayerYoutubeLink">
-            ↗ YouTube
-          </a>
-          <button type="button" class="fyp-player-convert-btn" id="fypPlayerConvertBtn">
-            <i data-lucide="music"></i><span>Convert to MP3</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="fyp-upnext-wrap">
-        <p class="fyp-upnext-label">Up Next in Your Christmas FYP</p>
-        <div class="fyp-upnext-strip" id="fypUpNextStrip"></div>
-      </div>
+        <p class="ny-modal-text">
+            HimigTube processes conversions transiently and stores only minimal browser preferences (such as whether you dismissed the New Year 2027 greeting or PWA banner) locally on your device.
+        </p>
     </div>
-  </div>
+</div>
 
-  <!-- 🍪 Cookie Notification Banner -->
-  <div id="cookieBanner" class="cookie-banner hidden" role="region" aria-label="Cookie consent">
-    <div class="cookie-content">
-      <div class="cookie-text">
-        <h4><i data-lucide="cookie"></i> Maligayang Pasko! Welcome to HimigTube v2.0.3</h4>
-        <p>Para sa mas smooth na experience ngayong Christmas 2026, gumagamit kami ng cookies. Okay lang ba sa'yo?</p>
-      </div>
-      <div class="cookie-buttons">
-        <button type="button" id="acceptCookies" class="cookie-btn accept-btn">
-          <i data-lucide="check"></i><span>Sige, okay lang!</span>
+<!-- Terms Modal -->
+<div class="ny-modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsTitle" hidden>
+    <div class="ny-modal-card">
+        <div class="ny-modal-head">
+            <h2 id="termsTitle">Terms of Use</h2>
+            <button type="button" class="ny-modal-close" data-close-modal="termsModal" aria-label="Close Terms dialog">&times;</button>
+        </div>
+        <p class="ny-modal-text">
+            Please respect copyright owners and use HimigTube responsibly for personal, educational, or licensed audio workflows.
+        </p>
+    </div>
+</div>
+
+<!-- Date-Gated New Year 2027 Greeting Popup (Opens only on/after Jan 1, 2027 00:00 Asia/Manila) -->
+<div
+    class="ny-overlay"
+    id="newYearPopup"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="nyGreetingTitle"
+    data-start-ms="{{ NEW_YEAR.start_ms }}"
+    data-end-ms="{{ NEW_YEAR.end_ms }}"
+    data-server-now-ms="{{ NEW_YEAR.server_now_ms }}"
+    data-storage-key="{{ NEW_YEAR.storage_key }}"
+    hidden
+>
+    <canvas id="popupFireworksCanvas" class="ny-popup-canvas" aria-hidden="true"></canvas>
+    <article class="ny-card">
+        <button type="button" class="ny-card-close" data-close-new-year aria-label="Close New Year 2027 greeting">&times;</button>
+        <div class="ny-card-badge">&#10024; January 1, 2027 &bull; Midnight Release</div>
+        <div class="ny-year" aria-hidden="true">2027</div>
+        <h2 id="nyGreetingTitle" class="ny-card-title">HAPPY NEW YEAR 2027!</h2>
+        <p class="ny-card-subtitle">Manigong Bagong Taon!</p>
+
+        <div class="ny-card-message">
+            <p>A new year brings new opportunities, fresh beginnings, and countless reasons to keep moving forward.</p>
+            <p>Thank you for being part of the HimigTube journey. Your support, feedback, and encouragement continue to inspire us to improve and create a better experience for everyone.</p>
+            <p>May 2027 bring happiness, success, meaningful memories, and brighter opportunities to you and your loved ones.</p>
+            <p>Here's to another year filled with music, creativity, and new possibilities!</p>
+            <p class="ny-card-signoff"><strong>With gratitude,<br>The HimigTube Team</strong></p>
+        </div>
+
+        <button type="button" class="ny-celebrate-btn" id="celebrate2027Btn" data-close-new-year>
+            Celebrate 2027
         </button>
-        <button type="button" id="declineCookies" class="cookie-btn decline-btn">
-          <i data-lucide="x"></i><span>Hindi na lang</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Safe Lucide Icons Initialization -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
-    });
-  </script>
-
-</body>
-</html>
+    </article>
+</div>
+{% endblock %}

@@ -1,4 +1,6 @@
 from django.shortcuts import render, redirect
+from django.views.decorators.http import require_GET
+from . import music_pools as pools
 from youtubesearchpython import VideosSearch
 from django.conf import settings
 from django.core.files.storage import default_storage
@@ -41,8 +43,8 @@ def patched_getVideoComponent(self, element: dict, shelfTitle: str = None) -> di
             'duration':                    self._getValue(video, ['lengthText', 'accessibility', 'accessibilityData', 'label']),
         },
     }
-    component['link'] = 'https://www.youtube.com/watch?v=' + (component_id or '')
-    component['channel']['link'] = 'https://www.youtube.com/channel/' + (channel_id or '')
+    component['link'] = f"https://www.youtube.com/watch?v={component_id or ''}"
+    component['channel']['link'] = f"https://www.youtube.com/channel/{channel_id or ''}"
     component['shelfTitle'] = shelfTitle
     return component
 
@@ -61,17 +63,25 @@ def patched_getPlaylistComponent(self, element: dict) -> dict:
         },
         'thumbnails':                     self._getValue(playlist, ['thumbnailRenderer', 'playlistVideoThumbnailRenderer', 'thumbnail', 'thumbnails']),
     }
-    component['link'] = 'https://www.youtube.com/playlist?list=' + (playlist_id or '')
-    component['channel']['link'] = 'https://www.youtube.com/channel/' + (channel_id or '')
+    component['link'] = f"https://www.youtube.com/playlist?list={playlist_id or ''}"
+    component['channel']['link'] = f"https://www.youtube.com/channel/{channel_id or ''}"
     return component
 
 ComponentHandler._getVideoComponent = patched_getVideoComponent
 ComponentHandler._getPlaylistComponent = patched_getPlaylistComponent
 
 
-# Your RapidAPI credentials
-RAPIDAPI_KEY = "52e6b02768msh62880254bc3809fp1f4474jsn915acd488aaa"
-RAPIDAPI_HOST = "youtube-mp36.p.rapidapi.com"
+# RapidAPI credentials: environment variables win (set them in the Render dashboard).
+# NOTE: the legacy fallback key below was committed publicly in the past. Rotate it
+# on RapidAPI, set RAPIDAPI_KEY on Render, then delete this fallback.
+RAPIDAPI_KEY = os.environ.get("RAPIDAPI_KEY") or "52e6b02768msh62880254bc3809fp1f4474jsn915acd488aaa"
+RAPIDAPI_HOST = os.environ.get("RAPIDAPI_HOST", "youtube-mp36.p.rapidapi.com")
+
+# A YouTube video ID is always exactly 11 URL-safe characters.
+YOUTUBE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+ALLOWED_BITRATES = {"128", "192", "256", "320", "flac"}
+ALLOWED_AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".flac", ".ogg", ".aac"}
+MAX_AUDIO_UPLOAD_BYTES = 50 * 1024 * 1024
 
 def sanitize_filename(name):
     return re.sub(r'[\\/*?:"<>|]', "_", name)
@@ -414,31 +424,11 @@ def get_recommended_songs(request=None):
             if _RECOMMENDED_FALLBACK_CACHE['items'] and (now - _RECOMMENDED_FALLBACK_CACHE['timestamp']) < _HOME_FEED_TTL:
                 return list(_RECOMMENDED_FALLBACK_CACHE['items'])[:12]
 
-            # 🎄 Trending OPM & Pinoy Christmas 2026
-            ph_fallback = [
-                "Jose Mari Chan Christmas In Our Hearts official music video",
-                "ABS-CBN Star Ng Pasko official music video",
-                "Ben&Ben Bibingka official music video",
-                "BINI Pantropiko official music video",
-                "SB19 Gento official music video",
-                "Cup of Joe Multo official music video",
-            ]
+            # 🎆 Trending OPM & P-Pop for the New Year
+            ph_fallback = list(pools.PH_FALLBACK_QUERIES)
 
-            # ❄️ Global Christmas & Holiday Hits 2026
-            global_fallback = [
-                "Mariah Carey All I Want For Christmas Is You official music video",
-                "Wham Last Christmas official music video",
-                "Ariana Grande Santa Tell Me official music video",
-                "Sia Snowman official music video",
-                "Michael Buble It's Beginning To Look A Lot Like Christmas official audio",
-                "Kelly Clarkson Underneath the Tree official audio",
-                "Sabrina Carpenter A Nonsense Christmas official audio",
-                "Laufey Winter Wonderland official audio",
-                "Brenda Lee Rockin' Around The Christmas Tree official music video",
-                "Bobby Helms Jingle Bell Rock official audio",
-                "Pentatonix Hallelujah official music video",
-                "Ed Sheeran Elton John Merry Christmas official music video",
-            ]
+            # 🥂 Global celebration & fresh-start hits
+            global_fallback = list(pools.GLOBAL_FALLBACK_QUERIES)
             
             fallback_songs = ph_fallback + global_fallback
             
@@ -482,112 +472,20 @@ def get_recommended_songs(request=None):
     return recommended[:12]  # Return max 12 recommendations
 
 def get_discovery_recommendations():
-    """Get curated Christmas 2026 global and Pinoy Pasko OPM music recommendations"""
+    """Curated New Year 2027 global + Pinoy music discovery rails (cached)."""
     discovery_songs = []
 
-    filipino_christmas_pool = [
-        {
-            "artist": "Jose Mari Chan",
-            "label": "Jose Mari Chan 🎄 (King of Pinoy Christmas)",
-            "query": "Jose Mari Chan Christmas In Our Hearts official music video"
-        },
-        {
-            "artist": "Ben&Ben",
-            "label": "Ben&Ben ❄️ (Simbang Gabi Anthem)",
-            "query": "Ben&Ben Bibingka official music video"
-        },
-        {
-            "artist": "ABS-CBN All-Stars",
-            "label": "Star Ng Pasko ⭐ (Pinoy Christmas Classic)",
-            "query": "ABS-CBN Bro Ikaw Ang Star Ng Pasko official music video"
-        },
-        {
-            "artist": "BINI",
-            "label": "BINI 🎁 (P-Pop Holiday Favorites)",
-            "query": "BINI Salamin Salamin official music video"
-        },
-        {
-            "artist": "SB19",
-            "label": "SB19 ✨ (P-Pop Kings)",
-            "query": "SB19 Mapa official music video"
-        },
-        {
-            "artist": "Aegis",
-            "label": "Aegis 🔔 (Pinoy Christmas Bonus)",
-            "query": "Aegis Christmas Bonus official music video"
-        },
-        {
-            "artist": "Cup of Joe",
-            "label": "Cup of Joe 🎶 (OPM Cozy Nights)",
-            "query": "Cup of Joe Tingin official music video"
-        },
-        {
-            "artist": "Ariel Rivera",
-            "label": "Ariel Rivera 🕯️ (Sana Ngayong Pasko)",
-            "query": "Ariel Rivera Sana Ngayong Pasko official audio"
-        },
-    ]
+    pinoy_pool = list(pools.DISCOVERY_PINOY)
 
-    global_christmas_pool = [
-        {
-            "artist": "Mariah Carey",
-            "label": "Mariah Carey 🎄 (Queen of Christmas)",
-            "query": "Mariah Carey All I Want For Christmas Is You official music video"
-        },
-        {
-            "artist": "Wham!",
-            "label": "Wham! ❄️ (Timeless Holiday Classic)",
-            "query": "Wham Last Christmas official music video"
-        },
-        {
-            "artist": "Ariana Grande",
-            "label": "Ariana Grande 🎀 (Holiday Pop Anthem)",
-            "query": "Ariana Grande Santa Tell Me official music video"
-        },
-        {
-            "artist": "Sia",
-            "label": "Sia ⛄ (Cozy Winter Magic)",
-            "query": "Sia Snowman official music video"
-        },
-        {
-            "artist": "Michael Bublé",
-            "label": "Michael Bublé 🎷 (Warm Christmas Jazz)",
-            "query": "Michael Buble It's Beginning To Look A Lot Like Christmas official audio"
-        },
-        {
-            "artist": "Kelly Clarkson",
-            "label": "Kelly Clarkson 🎁 (Modern Holiday Hit)",
-            "query": "Kelly Clarkson Underneath the Tree official audio"
-        },
-        {
-            "artist": "Laufey",
-            "label": "Laufey 🎻 (Winter Jazz 2026)",
-            "query": "Laufey Winter Wonderland official audio"
-        },
-        {
-            "artist": "Ed Sheeran & Elton John",
-            "label": "Ed Sheeran & Elton John 🔔 (Festive Duet)",
-            "query": "Ed Sheeran Elton John Merry Christmas official music video"
-        },
-        {
-            "artist": "Brenda Lee",
-            "label": "Brenda Lee ⭐ (Retro Christmas Gold)",
-            "query": "Brenda Lee Rockin' Around The Christmas Tree official music video"
-        },
-        {
-            "artist": "Pentatonix",
-            "label": "Pentatonix 🎤 (A Cappella Holiday)",
-            "query": "Pentatonix Mary Did You Know official music video"
-        },
-    ]
+    global_pool = list(pools.DISCOVERY_GLOBAL)
 
     now = time.time()
     if _DISCOVERY_CACHE['items'] and (now - _DISCOVERY_CACHE['timestamp']) < _HOME_FEED_TTL:
         return list(_DISCOVERY_CACHE['items'])
 
     try:
-        selected_filipino = random.sample(filipino_christmas_pool, min(3, len(filipino_christmas_pool)))
-        selected_global = random.sample(global_christmas_pool, min(3, len(global_christmas_pool)))
+        selected_filipino = random.sample(pinoy_pool, min(3, len(pinoy_pool)))
+        selected_global = random.sample(global_pool, min(3, len(global_pool)))
         all_selected_entries = selected_filipino + selected_global
 
         for entry in all_selected_entries:
@@ -731,7 +629,7 @@ def home(request):
             import traceback
             print(f"[SEARCH ERROR]: {e}")
             traceback.print_exc()
-            search_error = "❄️ Hindi makakonekta sa YouTube search ngayon. Pakisubukan muli maya-maya."
+            search_error = "⚠️ Hindi makakonekta sa YouTube search ngayon. Pakisubukan muli maya-maya."
 
         # Reuse cached discovery instantly while searching so search stays fast
         if _DISCOVERY_CACHE['items']:
@@ -763,93 +661,80 @@ def result(request):
 def serve_converted_file(request, filename):
     """Serve a converted MP3/audio file from media/converted/ — works in dev and production."""
     import mimetypes
-    file_path = os.path.join(settings.MEDIA_ROOT, 'converted', filename)
+    from django.http import Http404
 
-    if not os.path.exists(file_path):
-        from django.http import Http404
+    safe_name = os.path.basename(filename or "")
+    if not safe_name or safe_name != filename or safe_name.startswith("."):
+        raise Http404("Invalid file name.")
+
+    base_dir = os.path.realpath(os.path.join(settings.MEDIA_ROOT, 'converted'))
+    file_path = os.path.realpath(os.path.join(base_dir, safe_name))
+    if not file_path.startswith(base_dir + os.sep) or not os.path.isfile(file_path):
         raise Http404("File not found — it may have expired. Please convert again.")
 
     mime_type, _ = mimetypes.guess_type(file_path)
-    mime_type = mime_type or 'application/octet-stream'
-
-    response = FileResponse(
+    return FileResponse(
         open(file_path, 'rb'),
-        content_type=mime_type,
+        content_type=mime_type or 'application/octet-stream',
         as_attachment=True,
-        filename=filename,
+        filename=safe_name,
     )
-    return response
+
+def _result_error(request, title, error):
+    """Render the shared result page in its error state (never raises)."""
+    return render(request, "converter/result.html", {
+        "title": title,
+        "download_url": "",
+        "thumbnail": "",
+        "duration": "",
+        "success": False,
+        "error": error,
+    })
+
 
 def process(request):
-    if request.method == "POST":
-        video_id = request.POST.get("video_id")
+    if request.method != "POST":
+        return redirect("converter:home")
 
-        if not video_id:
-            return redirect("converter:home")
+    video_id = (request.POST.get("video_id") or "").strip()
+    if not YOUTUBE_ID_RE.match(video_id):
+        return _result_error(request, "Invalid Video",
+                             "❌ Invalid video selected. Please search again and choose a track.")
 
-        # Call RapidAPI to convert with extended timeout for slow internet
-        url = f"https://{RAPIDAPI_HOST}/dl"
-        querystring = {"id": video_id}
-        headers = {
-            "x-rapidapi-key": RAPIDAPI_KEY,
-            "x-rapidapi-host": RAPIDAPI_HOST
-        }
+    url = f"https://{RAPIDAPI_HOST}/dl"
+    headers = {"x-rapidapi-key": RAPIDAPI_KEY, "x-rapidapi-host": RAPIDAPI_HOST}
 
-        try:
-            # Extended timeout for slow internet connections (60 seconds)
-            r = requests.get(url, headers=headers, params=querystring, timeout=60)
-            data = r.json()
+    try:
+        # Extended timeout for slow internet connections
+        r = requests.get(url, headers=headers, params={"id": video_id}, timeout=60)
+        data = r.json()
+        if not isinstance(data, dict):
+            raise ValueError("Unexpected converter response")
+    except requests.exceptions.Timeout:
+        print(f"[TIMEOUT ERROR]: Request timed out for video_id: {video_id}")
+        return _result_error(request, "Connection Timeout",
+                             "⏱️ Connection timeout. Your internet might be slow. Please try again.")
+    except requests.exceptions.ConnectionError:
+        print(f"[CONNECTION ERROR]: Network connection failed for video_id: {video_id}")
+        return _result_error(request, "Connection Failed",
+                             "🌐 Network connection failed. Check your internet and try again.")
+    except Exception as e:
+        print(f"[RapidAPI ERROR]: {e}")
+        return _result_error(request, "Download Failed", "⚠️ API error. Please try again later.")
 
-            if "link" in data and data["link"]:
-                return render(request, "converter/result.html", {
-                    "title": data.get("title", "Unknown"),
-                    "download_url": data["link"],
-                    "thumbnail": f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg",
-                    "duration": data.get("duration", ""),
-                    "success": True,
-                })
-            else:
-                return render(request, "converter/result.html", {
-                    "title": "Download Failed",
-                    "download_url": "",
-                    "thumbnail": "https://media.tenor.com/IHdlTRsmcS4AAAAC/sad-cat.gif",
-                    "duration": "",
-                    "success": False,
-                    "error": "❌ Conversion failed. Please try again.",
-                })
+    link = data.get("link")
+    if isinstance(link, str) and link.startswith(("https://", "http://")):
+        return render(request, "converter/result.html", {
+            "title": str(data.get("title") or "Unknown"),
+            "download_url": link,
+            "thumbnail": f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg",
+            "duration": str(data.get("duration") or ""),
+            "success": True,
+        })
 
-        except requests.exceptions.Timeout:
-            print(f"[TIMEOUT ERROR]: Request timed out for video_id: {video_id}")
-            return render(request, "converter/result.html", {
-                "title": "Connection Timeout",
-                "download_url": "",
-                "thumbnail": "https://media.tenor.com/IHdlTRsmcS4AAAAC/sad-cat.gif",
-                "duration": "",
-                "success": False,
-                "error": "⏱️ Connection timeout. Your internet might be slow. Please try again.",
-            })
-        except requests.exceptions.ConnectionError:
-            print(f"[CONNECTION ERROR]: Network connection failed for video_id: {video_id}")
-            return render(request, "converter/result.html", {
-                "title": "Connection Failed",
-                "download_url": "",
-                "thumbnail": "https://media.tenor.com/IHdlTRsmcS4AAAAC/sad-cat.gif",
-                "duration": "",
-                "success": False,
-                "error": "🌐 Network connection failed. Check your internet and try again.",
-            })
-        except Exception as e:
-            print(f"[RapidAPI ERROR]: {e}")
-            return render(request, "converter/result.html", {
-                "title": "Download Failed",
-                "download_url": "",
-                "thumbnail": "https://media.tenor.com/IHdlTRsmcS4AAAAC/sad-cat.gif",
-                "duration": "",
-                "success": False,
-                "error": "⚠️ API error. Please try again later.",
-            })
+    return _result_error(request, "Download Failed",
+                         "❌ Conversion failed. This video may be unavailable. Please try another one.")
 
-    return redirect("converter:home")
 
 def search_suggestions(request):
     """API endpoint for search suggestions"""
@@ -892,327 +777,153 @@ def search_suggestions(request):
         return JsonResponse({'suggestions': []})
 
 
-# ── 🎄 Christmas FYP Videos 2026 (Spotify-style Made For You Feed) ──
-_CHRISTMAS_FYP_CACHE = {
-    'timestamp': 0.0,
-    'items': [],
-}
-_CHRISTMAS_FYP_TTL = 3600  # 1 hour cache for instant repeat loads
+# ── 🎧 "Made For You" FYP shelf (Spotify-style) ──────────
+_FYP_CACHE = {'timestamp': 0.0, 'items': []}
+_FYP_TTL = 3600  # 1 hour: repeat visits are instant and YouTube is not hammered
+_FYP_MOOD_ORDER = ('party', 'pinoy', 'fresh', 'hugot')
 
-CHRISTMAS_FYP_SEEDS = [
-    # Pinoy Pasko
-    {
-        'mood': 'pinoy',
-        'mood_label': '🇵🇭 Pinoy Pasko',
-        'mix_tag': 'Pinoy Christmas Mix 2026',
-        'artist': 'Jose Mari Chan',
-        'query': 'Jose Mari Chan Christmas In Our Hearts official',
-        'fallback_id': '',
-        'fallback_title': 'Christmas In Our Hearts — Jose Mari Chan',
-        'fallback_duration': '3:20',
-    },
-    {
-        'mood': 'pinoy',
-        'mood_label': '🇵🇭 Pinoy Pasko',
-        'mix_tag': 'Simbang Gabi Acoustic',
-        'artist': 'Ben&Ben',
-        'query': 'Ben&Ben Bibingka official music video',
-        'fallback_id': '',
-        'fallback_title': 'Bibingka — Ben&Ben',
-        'fallback_duration': '4:50',
-    },
-    {
-        'mood': 'pinoy',
-        'mood_label': '🇵🇭 Pinoy Pasko',
-        'mix_tag': 'Pasko Classic Station ID',
-        'artist': 'ABS-CBN All-Stars',
-        'query': 'ABS-CBN Bro Ikaw Ang Star Ng Pasko official music video',
-        'fallback_id': '',
-        'fallback_title': 'Bro, Ikaw Ang Star Ng Pasko',
-        'fallback_duration': '5:10',
-    },
-    {
-        'mood': 'pinoy',
-        'mood_label': '🇵🇭 Pinoy Pasko',
-        'mix_tag': 'Noche Buena Party',
-        'artist': 'Aegis',
-        'query': 'Aegis Christmas Bonus official music video',
-        'fallback_id': '',
-        'fallback_title': 'Christmas Bonus — Aegis',
-        'fallback_duration': '3:45',
-    },
-    # Party & Holiday Pop
-    {
-        'mood': 'party',
-        'mood_label': '🎉 Party & Pop',
-        'mix_tag': 'Holiday Pop Mix 2026',
-        'artist': 'Mariah Carey',
-        'query': 'Mariah Carey All I Want For Christmas Is You official music video',
-        'fallback_id': 'aAkMkVFwAoo',
-        'fallback_title': 'All I Want For Christmas Is You — Mariah Carey',
-        'fallback_duration': '4:02',
-    },
-    {
-        'mood': 'party',
-        'mood_label': '🎉 Party & Pop',
-        'mix_tag': 'Christmas Pop Radio',
-        'artist': 'Ariana Grande',
-        'query': 'Ariana Grande Santa Tell Me official music video',
-        'fallback_id': 'nlR0MkrRklg',
-        'fallback_title': 'Santa Tell Me — Ariana Grande',
-        'fallback_duration': '3:24',
-    },
-    {
-        'mood': 'party',
-        'mood_label': '🎉 Party & Pop',
-        'mix_tag': '80s Holiday Anthems',
-        'artist': 'Wham!',
-        'query': 'Wham Last Christmas official music video',
-        'fallback_id': 'E8gmARGvPlI',
-        'fallback_title': 'Last Christmas — Wham!',
-        'fallback_duration': '4:38',
-    },
-    {
-        'mood': 'party',
-        'mood_label': '🎉 Party & Pop',
-        'mix_tag': 'Upbeat Holiday Hits',
-        'artist': 'Kelly Clarkson',
-        'query': 'Kelly Clarkson Underneath the Tree official music video',
-        'fallback_id': 'YfF10ow4YEo',
-        'fallback_title': 'Underneath the Tree — Kelly Clarkson',
-        'fallback_duration': '3:49',
-    },
-    # Cozy Winter & Acoustic
-    {
-        'mood': 'cozy',
-        'mood_label': '☕ Cozy Winter',
-        'mix_tag': 'Cozy Snowfall Chill',
-        'artist': 'Sia',
-        'query': 'Sia Snowman official music video',
-        'fallback_id': 'gset79KMmt0',
-        'fallback_title': 'Snowman — Sia',
-        'fallback_duration': '2:45',
-    },
-    {
-        'mood': 'cozy',
-        'mood_label': '☕ Cozy Winter',
-        'mix_tag': 'Fireplace Jazz Mix',
-        'artist': 'Michael Bublé',
-        'query': "Michael Buble It's Beginning To Look A Lot Like Christmas official audio",
-        'fallback_id': 'QJ5DOWPGxwg',
-        'fallback_title': "It's Beginning To Look A Lot Like Christmas — Michael Bublé",
-        'fallback_duration': '3:27',
-    },
-    {
-        'mood': 'cozy',
-        'mood_label': '☕ Cozy Winter',
-        'mix_tag': 'Winter Jazz 2026',
-        'artist': 'Laufey',
-        'query': 'Laufey Winter Wonderland official audio',
-        'fallback_id': '',
-        'fallback_title': 'Winter Wonderland — Laufey',
-        'fallback_duration': '2:12',
-    },
-    {
-        'mood': 'cozy',
-        'mood_label': '☕ Cozy Winter',
-        'mix_tag': 'Warm Holiday Duet',
-        'artist': 'Ed Sheeran & Elton John',
-        'query': 'Ed Sheeran Elton John Merry Christmas official music video',
-        'fallback_id': '',
-        'fallback_title': 'Merry Christmas — Ed Sheeran & Elton John',
-        'fallback_duration': '3:32',
-    },
-    # Pasko Hugot
-    {
-        'mood': 'hugot',
-        'mood_label': '💔 Pasko Hugot',
-        'mix_tag': 'Malamig Ang Pasko Mix',
-        'artist': 'Ariel Rivera',
-        'query': 'Ariel Rivera Sana Ngayong Pasko official',
-        'fallback_id': '',
-        'fallback_title': 'Sana Ngayong Pasko — Ariel Rivera',
-        'fallback_duration': '4:15',
-    },
-    {
-        'mood': 'hugot',
-        'mood_label': '💔 Pasko Hugot',
-        'mix_tag': 'OPM Midnight Feels',
-        'artist': 'Cup of Joe',
-        'query': 'Cup of Joe Multo official music video',
-        'fallback_id': '',
-        'fallback_title': 'Multo — Cup of Joe',
-        'fallback_duration': '4:05',
-    },
-    {
-        'mood': 'hugot',
-        'mood_label': '💔 Pasko Hugot',
-        'mix_tag': 'OPM Holiday Hugot',
-        'artist': 'Moira Dela Torre',
-        'query': 'Moira Dela Torre Paubaya official music video',
-        'fallback_id': '',
-        'fallback_title': 'Paubaya — Moira Dela Torre',
-        'fallback_duration': '4:42',
-    },
-    {
-        'mood': 'hugot',
-        'mood_label': '💔 Pasko Hugot',
-        'mix_tag': 'OPM Late-Night Vibes',
-        'artist': 'December Avenue',
-        'query': 'December Avenue Sa Ngalan Ng Pag-Ibig official music video',
-        'fallback_id': '',
-        'fallback_title': 'Sa Ngalan Ng Pag-Ibig — December Avenue',
-        'fallback_duration': '4:46',
-    },
-]
+
+def _fyp_item(video, seed=None, **overrides):
+    """Normalise one search result into the JSON shape consumed by the FYP shelf."""
+    vid = video['id']
+    seed = seed or {}
+    item = {
+        'video_id': vid,
+        'title': video['title'],
+        'artist': seed.get('artist') or video.get('channel') or 'YouTube',
+        'channel': video.get('channel') or seed.get('artist') or 'YouTube',
+        'duration': video.get('duration') if video.get('duration') not in (None, '', 'Unknown') else '3:30',
+        'thumbnail': f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+        'preview_url': f"https://i.ytimg.com/an_webp/{vid}/mqdefault_6s.webp",
+        'mood': seed.get('mood', 'foryou'),
+        'mood_label': pools.FYP_MOODS.get(seed.get('mood'), '🎯 Picked For You'),
+        'mix_tag': seed.get('mix_tag', ''),
+        'match_score': random.randint(93, 99),
+    }
+    item.update(overrides)
+    return item
 
 
 def _resolve_fyp_seed(seed):
-    """Fetch a single real YouTube music video entry for the Christmas FYP feed."""
+    """Resolve one curated seed to a real, live YouTube video (None if unavailable)."""
     try:
-        results_data = search_youtube_videos(seed['query'], limit=3)
-        for video in results_data:
-            video_id = video['id']
+        for video in search_youtube_videos(seed['query'], limit=3):
             title = video['title']
             if is_kids_content(title) or is_movie_content(title):
                 continue
-            thumbnail = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
-            duration = video['duration'] if video['duration'] != 'Unknown' else seed.get('fallback_duration', '3:30')
-            channel = video['channel'] or seed['artist']
-            return {
-                'video_id': video_id,
-                'title': title,
-                'artist': seed['artist'],
-                'channel': channel,
-                'duration': duration,
-                'thumbnail': thumbnail,
-                'preview_url': f"https://i.ytimg.com/an_webp/{video_id}/mqdefault_6s.webp",
-                'mood': seed['mood'],
-                'mood_label': seed['mood_label'],
-                'mix_tag': seed['mix_tag'],
-                'match_score': random.randint(93, 99),
-            }
+            return _fyp_item(video, seed)
     except Exception as e:
-        print(f"[CHRISTMAS FYP SEED ERROR for {seed['artist']}]: {e}")
-
-    # Clean fallback only when a verified fallback video_id is present
-    fb_id = seed.get('fallback_id')
-    if fb_id:
-        return {
-            'video_id': fb_id,
-            'title': seed['fallback_title'],
-            'artist': seed['artist'],
-            'channel': seed['artist'],
-            'duration': seed.get('fallback_duration', '3:30'),
-            'thumbnail': f"https://i.ytimg.com/vi/{fb_id}/hqdefault.jpg",
-            'preview_url': f"https://i.ytimg.com/an_webp/{fb_id}/mqdefault_6s.webp",
-            'mood': seed['mood'],
-            'mood_label': seed['mood_label'],
-            'mix_tag': seed['mix_tag'],
-            'match_score': random.randint(93, 99),
-        }
+        print(f"[FYP SEED ERROR for {seed.get('artist')}]: {e}")
     return None
 
 
-def _get_cached_christmas_fyp_base():
-    """Return cached base Christmas 2026 FYP videos (resolved with gentle concurrency)."""
+def _get_cached_fyp_base():
+    """Curated FYP items, resolved with gentle concurrency and cached for an hour."""
     now = time.time()
-    if _CHRISTMAS_FYP_CACHE['items'] and (now - _CHRISTMAS_FYP_CACHE['timestamp']) < _CHRISTMAS_FYP_TTL:
-        return list(_CHRISTMAS_FYP_CACHE['items'])
+    if _FYP_CACHE['items'] and (now - _FYP_CACHE['timestamp']) < _FYP_TTL:
+        return list(_FYP_CACHE['items'])
 
-    items = []
-    seen_ids = set()
+    items, seen = [], set()
     with ThreadPoolExecutor(max_workers=4) as executor:
-        futures = [executor.submit(_resolve_fyp_seed, seed) for seed in CHRISTMAS_FYP_SEEDS]
+        futures = [executor.submit(_resolve_fyp_seed, seed) for seed in pools.FYP_SEEDS]
         for future in as_completed(futures):
             try:
                 item = future.result()
-                if item and item['video_id'] not in seen_ids:
-                    seen_ids.add(item['video_id'])
-                    items.append(item)
             except Exception:
                 continue
+            if item and item['video_id'] not in seen:
+                seen.add(item['video_id'])
+                items.append(item)
 
     if items:
-        _CHRISTMAS_FYP_CACHE['items'] = items
-        _CHRISTMAS_FYP_CACHE['timestamp'] = now
+        _FYP_CACHE['items'] = items
+        _FYP_CACHE['timestamp'] = now
     return list(items)
 
 
 def _get_personalized_fyp_picks(request, existing_ids):
-    """Add up to 2 personalized FYP picks based on user's recent search history."""
-    search_history = request.session.get('search_history', [])
-    if not search_history:
-        return []
-
+    """Up to two 'Picked For You' items based on the visitor's recent searches."""
     picks = []
-    for query in search_history[:2]:
+    for query in (request.session.get('search_history', []) or [])[:2]:
         try:
             for video in search_youtube_videos(f"{query} official music video", limit=3):
-                vid = video['id']
                 title = video['title']
-                if vid in existing_ids:
+                if video['id'] in existing_ids:
                     continue
                 if is_kids_content(title) or is_movie_content(title) or is_live_content(title):
                     continue
-                existing_ids.add(vid)
-                channel = video['channel'] or 'For You'
-                picks.append({
-                    'video_id': vid,
-                    'title': title,
-                    'artist': channel,
-                    'channel': channel,
-                    'duration': video['duration'] if video['duration'] != 'Unknown' else '3:30',
-                    'thumbnail': f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
-                    'preview_url': f"https://i.ytimg.com/an_webp/{vid}/mqdefault_6s.webp",
-                    'mood': 'foryou',
-                    'mood_label': '🎯 Picked For You',
-                    'mix_tag': f'Because you searched “{query[:20]}”',
-                    'match_score': 99,
-                })
+                existing_ids.add(video['id'])
+                picks.append(_fyp_item(
+                    video, None,
+                    artist=video.get('channel') or 'For You',
+                    mix_tag=f"Because you searched “{str(query)[:20]}”",
+                    match_score=99,
+                ))
                 break
         except Exception:
             continue
     return picks
 
 
-def christmas_fyp_api(request):
-    """JSON endpoint powering the Spotify-style Christmas FYP Videos 2026 carousel."""
+@require_GET
+def fyp_api(request):
+    """JSON feed for the 'Made For You' shelf. ?mood=party|pinoy|fresh|hugot  ?shuffle=1"""
     mood = request.GET.get('mood', 'all').strip().lower()
     do_shuffle = request.GET.get('shuffle') == '1'
 
-    base_items = _get_cached_christmas_fyp_base()
+    base_items = _get_cached_fyp_base()
     seen_ids = {item['video_id'] for item in base_items}
     personalized = _get_personalized_fyp_picks(request, seen_ids)
 
-    # Interleave moods smoothly for a balanced Spotify-style "All For You" discovery feed
-    by_mood = {'pinoy': [], 'party': [], 'cozy': [], 'hugot': []}
+    buckets = {key: [] for key in _FYP_MOOD_ORDER}
     for item in base_items:
-        bucket = by_mood.get(item['mood'])
-        if bucket is not None:
-            bucket.append(item)
-
+        if item['mood'] in buckets:
+            buckets[item['mood']].append(item)
     if do_shuffle:
-        for bucket in by_mood.values():
+        for bucket in buckets.values():
             random.shuffle(bucket)
 
     interleaved = list(personalized)
-    max_len = max((len(v) for v in by_mood.values()), default=0)
-    for idx in range(max_len):
-        for key in ('pinoy', 'party', 'cozy', 'hugot'):
-            if idx < len(by_mood[key]):
-                interleaved.append(by_mood[key][idx])
+    for idx in range(max((len(b) for b in buckets.values()), default=0)):
+        for key in _FYP_MOOD_ORDER:
+            if idx < len(buckets[key]):
+                interleaved.append(buckets[key][idx])
 
-    if mood and mood != 'all':
-        filtered = [item for item in interleaved if item['mood'] == mood]
-    else:
-        filtered = interleaved
-
+    videos = interleaved if mood in ('', 'all') else [v for v in interleaved if v['mood'] == mood]
     return JsonResponse({
-        'videos': filtered,
-        'total': len(filtered),
-        'has_personalized': len(personalized) > 0,
+        'videos': videos,
+        'total': len(videos),
+        'has_personalized': bool(personalized),
     })
+
+
+@require_GET
+def robots_txt(request):
+    site = getattr(settings, 'SITE_URL', '').rstrip('/')
+    body = "\n".join([
+        "User-agent: *",
+        "Allow: /",
+        "Allow: /home/",
+        "Disallow: /admin/",
+        "Disallow: /process/",
+        "Disallow: /download/",
+        "Disallow: /media/",
+        "Disallow: /api/",
+        "",
+        f"Sitemap: {site}/sitemap.xml",
+        "",
+    ])
+    return HttpResponse(body, content_type="text/plain; charset=utf-8")
+
+
+@require_GET
+def google_verification(request):
+    """Google Search Console ownership verification (must stay at this exact URL)."""
+    return HttpResponse(
+        "google-site-verification: googlef7a4e737ec62d8fa.html",
+        content_type="text/html; charset=utf-8",
+    )
+
 
 def process_video_to_mp3(video_path, output_path):
     """Convert video file to MP3 using FFmpeg"""
@@ -1456,6 +1167,11 @@ def music_to_video(request):
 
 def music_video_download(request, video_id):
     """Return a direct CDN link for the requested quality to avoid heavy downloads on the server."""
+    if not YOUTUBE_ID_RE.match(video_id or ""):
+        return render(request, "converter/musicvideo_result.html", {
+            "error": "Invalid video link. Please search again.",
+            "success": False,
+        })
     quality = request.GET.get('quality', '720p').lower()
     # Progressive MP4 for <=720p and audio-only stream to minimize processing.
     format_map = {
@@ -1505,6 +1221,23 @@ def bitrate_changer(request):
         if not audio_file or not target_bitrate:
             return render(request, "converter/bitrate_result.html", {
                 "error": "Missing audio file or target bitrate",
+                "success": False,
+            })
+
+        file_ext_check = os.path.splitext(audio_file.name)[1].lower()
+        if target_bitrate not in ALLOWED_BITRATES:
+            return render(request, "converter/bitrate_result.html", {
+                "error": "Invalid target quality selected.",
+                "success": False,
+            })
+        if file_ext_check not in ALLOWED_AUDIO_EXTENSIONS:
+            return render(request, "converter/bitrate_result.html", {
+                "error": "Unsupported audio format. Use MP3, WAV, M4A, FLAC, OGG, or AAC.",
+                "success": False,
+            })
+        if audio_file.size > MAX_AUDIO_UPLOAD_BYTES:
+            return render(request, "converter/bitrate_result.html", {
+                "error": "File too large. Maximum size is 50MB.",
                 "success": False,
             })
         
