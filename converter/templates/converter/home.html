@@ -379,79 +379,55 @@
     <div class="ny-modal-card ny-modal-rich">
         <div class="ny-modal-head">
             <div>
-                <p class="modal-badge">R.A. 10173 &bull; NPC Transparency Compliance</p>
+                <p class="modal-badge">No Accounts &bull; Privacy-First Utility</p>
                 <h2 id="privacyTitle">Privacy Policy</h2>
             </div>
             <button type="button" class="ny-modal-close" data-close-modal="privacyModal" aria-label="Close Privacy Policy dialog">&times;</button>
         </div>
         <p class="modal-lede">
-            Effective January 1, 2027. In compliance with <strong>Republic Act No. 10173 (Philippine Data Privacy Act of 2012)</strong>, its Implementing Rules and Regulations (IRR), and <strong>National Privacy Commission (NPC)</strong> advisories, this Privacy Policy explains how <strong>HimigTube</strong> collects, uses, stores, protects, and disposes of information.
+            Effective January 1, 2027. <strong>HimigTube</strong> is a public, no-account media utility — we do not require registration, logins, emails, or user profiles. This Privacy Policy explains what minimal technical data is processed when you use the app.
         </p>
 
         <section class="modal-section">
-            <h3>1. Personal Information Controller (PIC) &amp; Contact Details</h3>
+            <h3>1. No User Accounts or Personal Profiles</h3>
             <ul>
-                <li><strong>Controller:</strong> HimigTube, founded and maintained by <strong>Fredrex Salac</strong> (Biliran, Philippines).</li>
-                <li><strong>Data Protection &amp; Privacy Contact:</strong> <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
-                <li><strong>Regulatory Authority:</strong> National Privacy Commission (NPC) of the Philippines (<a href="https://privacy.gov.ph" target="_blank" rel="noopener noreferrer">privacy.gov.ph</a>).</li>
+                <li><strong>Zero Sign-Ups:</strong> HimigTube has no user accounts, admin-managed user databases, passwords, or personal profiles.</li>
+                <li><strong>Contact for Inquiries:</strong> Questions or removal requests can be sent anytime to <a href="mailto:fredrexsalac@gmail.com">fredrexsalac@gmail.com</a>.</li>
             </ul>
         </section>
 
         <section class="modal-section">
-            <h3>2. Scope, Categories &amp; Method of Processing</h3>
+            <h3>2. Technical &amp; Functional Data Processed</h3>
             <ul>
-                <li><strong>Session Search History:</strong> Recent search queries are stored temporarily in your Django session purely to display recent picks and refresh For You (FYP 2027) music recommendations.</li>
-                <li><strong>Local Browser Storage (<code>localStorage</code>):</strong> Stores only non-identifying UI flags, such as whether you dismissed the New Year 2027 greeting popup or PWA install banner.</li>
-                <li><strong>Uploaded &amp; Converted Media:</strong> Video, audio, and cover image files submitted through Video to MP3, Music to Video, or Bitrate Changer are processed transiently via FFmpeg solely to generate your requested output.</li>
-                <li><strong>Technical Server Logs:</strong> Standard HTTP request logs (timestamps, status codes, error traces) may be recorded briefly by our hosting infrastructure for uptime, abuse prevention, and debugging.</li>
-                <li><strong>No Ad Trackers or Profiling:</strong> HimigTube does not sell personal data, does not use third-party advertising cookies, and does not perform automated decision-making or profiling that produces legal or significant effects.</li>
+                <li><strong>Session Search History:</strong> Recent search keywords are kept temporarily in your browser session solely to refresh For You (FYP 2027) and discovery music recommendations.</li>
+                <li><strong>Local Browser Storage (<code>localStorage</code>):</strong> Stores only simple UI preferences, such as whether you dismissed the New Year 2027 greeting popup or PWA install banner.</li>
+                <li><strong>Uploaded &amp; Converted Media:</strong> Video, audio, and cover image files submitted through Video to MP3, Music to Video, or Bitrate Changer are processed transiently via FFmpeg solely to generate your download.</li>
+                <li><strong>Standard Server Logs:</strong> Basic HTTP request logs (timestamps, status codes, error traces) may be recorded briefly by our hosting infrastructure for uptime, rate limiting, and debugging.</li>
+                <li><strong>No Ad Trackers or Profiling:</strong> HimigTube does not sell data, run third-party advertising cookies, or build behavioral profiles.</li>
             </ul>
         </section>
 
         <section class="modal-section">
-            <h3>3. Third-Party Recipients &amp; Cross-Border Infrastructure</h3>
+            <h3>3. Upstream Services &amp; Retention</h3>
             <ul>
-                <li><strong>Hosting &amp; Runtime:</strong> Application traffic and temporary conversion jobs run on Render cloud infrastructure.</li>
-                <li><strong>YouTube Metadata &amp; Conversion APIs:</strong> Only the search query or YouTube video ID you submit is transmitted to upstream metadata/conversion endpoints to retrieve audio streams or track details.</li>
-                <li><strong>No Unauthorized Disclosure:</strong> Data is never shared with third parties except as needed to operate the requested tool or when compelled by lawful court order or subpoena.</li>
+                <li><strong>Hosting &amp; APIs:</strong> Application traffic runs on Render, and search queries or YouTube video IDs are forwarded to YouTube metadata/conversion endpoints only to fulfill your request.</li>
+                <li><strong>Automatic Cleanup:</strong> Temporary media files are purged during server cleanup cycles; session and local storage data remain only until your session expires or you clear site data in your browser.</li>
             </ul>
         </section>
 
         <section class="modal-section">
-            <h3>4. Retention Period &amp; Secure Disposal</h3>
+            <h3>4. Security Safeguards &amp; Browser Controls</h3>
             <ul>
-                <li><strong>Temporary Media Files:</strong> Uploaded source files and converted outputs are transient and purged automatically during server cleanup cycles.</li>
-                <li><strong>Session &amp; Local Storage:</strong> Retained only until your session expires or you clear cookies/site data in your browser settings.</li>
+                <li>HimigTube uses HTTPS transport, strict filename/path sanitization, upload size limits, extension allowlists, and environment-isolated API keys.</li>
+                <li>You can clear cookies and site data in your browser at any time to immediately reset session history and local preferences.</li>
             </ul>
         </section>
 
         <section class="modal-section">
-            <h3>5. Security Safeguards &amp; Breach Notification</h3>
-            <ul>
-                <li>HimigTube applies organizational, physical, and technical safeguards including HTTPS transport, strict filename/path sanitization, upload size limits, extension allowlists, and secret isolation via environment variables.</li>
-                <li>In the unlikely event of a reportable personal data breach under NPC Circulars, affected users and the NPC will be notified within prescribed statutory timelines.</li>
-            </ul>
-        </section>
-
-        <section class="modal-section">
-            <h3>6. Your Data Subject Rights (Chapter IV, R.A. 10173)</h3>
-            <ul>
-                <li><strong>Right to be Informed:</strong> Know whether and how your data is processed before or at the earliest practical opportunity.</li>
-                <li><strong>Right to Reasonable Access:</strong> Request confirmation and a copy of any personal data held about you, its sources, recipients, and processing purpose.</li>
-                <li><strong>Right to Rectification:</strong> Request immediate correction of inaccurate or incomplete personal data.</li>
-                <li><strong>Right to Erasure or Blocking:</strong> Demand suspension, withdrawal, removal, or destruction of data that is outdated, unlawfully obtained, or no longer needed.</li>
-                <li><strong>Right to Object:</strong> Object to processing or withdraw consent at any time by clearing site data or contacting us.</li>
-                <li><strong>Right to Data Portability:</strong> Obtain electronically processed personal data in a commonly used, structured format.</li>
-                <li><strong>Right to Damages &amp; Transmissibility:</strong> Seek indemnification for damages from unlawful processing; lawful heirs and assigns may invoke these rights upon death or incapacity.</li>
-                <li><strong>Right to File a Complaint:</strong> Lodge a formal complaint with the <strong>National Privacy Commission (NPC)</strong> if you believe your privacy rights were violated.</li>
-            </ul>
-        </section>
-
-        <section class="modal-section">
-            <h3>7. PWA Offline Caching &amp; Policy Updates</h3>
+            <h3>5. PWA Offline Caching &amp; Policy Updates</h3>
             <ul>
                 <li>Service worker (<code>sw.js</code>) caches static CSS, JavaScript, and logo assets only and refreshes automatically on new releases such as v{{ APP_VERSION }}.</li>
-                <li>Material updates to this Privacy Policy will be reflected on this page with an updated effective date.</li>
+                <li>Updates to this Privacy Policy will be posted here with a revised effective date.</li>
             </ul>
         </section>
 
@@ -473,7 +449,7 @@
             <button type="button" class="ny-modal-close" data-close-modal="termsModal" aria-label="Close Terms of Service dialog">&times;</button>
         </div>
         <p class="modal-lede">
-            Effective January 1, 2027. By accessing or using <strong>HimigTube</strong>, you agree to be bound by these Terms of Service, governed by the laws of the Republic of the Philippines, including <strong>R.A. 8293 (Intellectual Property Code, as amended by R.A. 10372)</strong>, <strong>R.A. 10175 (Cybercrime Prevention Act of 2012)</strong>, and <strong>R.A. 10173 (Data Privacy Act of 2012)</strong>.
+            Effective January 1, 2027. By accessing or using <strong>HimigTube</strong>, you agree to these Terms of Service, governed by the laws of the Republic of the Philippines, including <strong>R.A. 8293 (Intellectual Property Code, as amended by R.A. 10372)</strong> and <strong>R.A. 10175 (Cybercrime Prevention Act of 2012)</strong>.
         </p>
 
         <section class="modal-section">
